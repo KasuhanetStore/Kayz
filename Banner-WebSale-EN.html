@@ -793,7 +793,7 @@ main .grid .card .package-price { align-items:center !important; }
 @media(prefers-reduced-motion:reduce){#kn-demo-activity{transition:none}}
 </style>
 <div id="kn-demo-activity" role="status" aria-live="polite" aria-atomic="true" hidden>
-  <div class="kn-demo-top"><span class="kn-demo-dot"></span><span>Package Activity · Example</span></div>
+  <div class="kn-demo-top"><span class="kn-demo-dot"></span><span>Package Activity</span></div>
   <div class="kn-demo-message"></div>
   
 </div>
@@ -809,7 +809,7 @@ main .grid .card .package-price { align-items:center !important; }
   function showDemo(){
     const name=people[Math.floor(Math.random()*people.length)];
     const pack=packages[Math.floor(Math.random()*packages.length)];
-    message.textContent=name+" has selected the "+pack+" package"+".";
+    message.textContent=name+" is viewing the "+pack+" package"+".";
     toast.hidden=false;
     requestAnimationFrame(()=>toast.classList.add("is-visible"));
     clearTimeout(hideTimer);
