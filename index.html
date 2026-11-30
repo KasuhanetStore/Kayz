@@ -1776,25 +1776,25 @@ window.__kasuhaNetWebMCPReady = (async function registerKasuhaNetWebMCP() {
 </script>
   <script src="/js/inbox-chat-widget.js" defer></script>
   <script src="/js/turnstile-widget.js" defer></script>
-<style id="kn-demo-activity-style">
-#kn-demo-activity{position:fixed;left:18px;bottom:18px;z-index:9997;width:min(350px,calc(100vw - 36px));padding:13px 15px;border:1px solid rgba(0,226,255,.42);border-radius:12px;background:linear-gradient(125deg,rgba(5,17,35,.97),rgba(10,28,48,.97));box-shadow:0 10px 34px rgba(0,0,0,.38),0 0 18px rgba(0,220,255,.12);color:#edfaff;font:inherit;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
-#kn-demo-activity.is-visible{opacity:1;transform:translateY(0)}
-#kn-demo-activity .kn-demo-top{display:flex;align-items:center;gap:7px;margin-bottom:7px;color:#8ff7ff;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
-#kn-demo-activity .kn-demo-dot{width:7px;height:7px;border-radius:50%;background:#37e6a5;box-shadow:0 0 9px #37e6a5}
-#kn-demo-activity .kn-demo-message{font-size:13px;line-height:1.45;color:#f2f8ff}
-#kn-demo-activity .kn-demo-note{display:block;margin-top:6px;color:#9aabba;font-size:10px}
-@media(max-width:520px){#kn-demo-activity{left:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 24px));padding:11px 13px}}
-@media(prefers-reduced-motion:reduce){#kn-demo-activity{transition:none}}
+<style id="kn-preview-style">
+#kn-preview{position:fixed;left:18px;bottom:18px;z-index:9997;width:min(350px,calc(100vw - 36px));padding:13px 15px;border:1px solid rgba(0,226,255,.42);border-radius:12px;background:linear-gradient(125deg,rgba(5,17,35,.97),rgba(10,28,48,.97));box-shadow:0 10px 34px rgba(0,0,0,.38),0 0 18px rgba(0,220,255,.12);color:#edfaff;font:inherit;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+#kn-preview.is-visible{opacity:1;transform:translateY(0)}
+#kn-preview .kn-preview-top{display:flex;align-items:center;gap:7px;margin-bottom:7px;color:#8ff7ff;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+#kn-preview .kn-preview-dot{width:7px;height:7px;border-radius:50%;background:#37e6a5;box-shadow:0 0 9px #37e6a5}
+#kn-preview .kn-preview-message{font-size:13px;line-height:1.45;color:#f2f8ff}
+#kn-preview .kn-preview-note{display:block;margin-top:6px;color:#9aabba;font-size:10px}
+@media(max-width:520px){#kn-preview{left:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 24px));padding:11px 13px}}
+@media(prefers-reduced-motion:reduce){#kn-preview{transition:none}}
 </style>
-<div id="kn-demo-activity" role="status" aria-live="polite" aria-atomic="true" hidden>
-  <div class="kn-demo-message"></div>
+<div id="kn-preview" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <div class="kn-preview-message"></div>
   
 </div>
-<script id="kn-demo-activity-script">
+<script id="kn-preview-script">
 (function(){
-  const toast=document.getElementById("kn-demo-activity");
+  const toast=document.getElementById("kn-preview");
   if(!toast)return;
-  const message=toast.querySelector(".kn-demo-message");
+  const message=toast.querySelector(".kn-preview-message");
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const saleEnds=new Date("2026-12-03T05:20:31+08:00").getTime();
   const offers=()=>Date.now()<saleEnds?["50% OFF · Landing Page RM149.50","50% OFF · Premium Standard RM450","Build your business website with KasuhaNET"]:["Landing Page · RM299","Premium Standard · RM900","Build your business website with KasuhaNET"];
