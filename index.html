@@ -1028,12 +1028,12 @@
  
 <div id="partner-credit-placeholder"></div>
 
-<section class="kn-home-sale" id="kn-home-sale" aria-label="30 percent discount promotion">
+<section class="kn-home-sale" id="kn-home-sale" aria-label="50 percent discount promotion">
   <div class="kn-home-sale-inner container">
     <div class="kn-home-sale-copy">
       <span class="kn-home-sale-kicker">KasuhaNET Limited Promotion</span>
-      <h2>30% OFF Website Development</h2>
-      <p>Book your website package before this 3-day promotion ends</p>
+      <h2>50% OFF Website Development</h2>
+      <p>Book your website package within this 48-hour promotion</p>
     </div>
     <div class="kn-home-sale-clock" role="timer" aria-live="off" aria-label="Promotion countdown">
       <span class="kn-home-sale-time"><strong data-sale-days>03</strong></span>
@@ -1155,8 +1155,8 @@
     </details>
 
     <div class="pricing" style="margin-top:22px">
-      <article class="price-card"><span class="plan-tag">LANDING PAGE</span><h3>Landing Page Package</h3><div class="kn-seasonal-price"><div class="kn-seasonal-price-top"><span class="kn-original-price">RM 299</span><span class="kn-discount-label">30% OFF</span></div><div class="price kn-discounted-price">RM 209.30</div><p class="kn-seasonal-note">Seasonal Sale 2026 · Website Development only</p></div><p class="price-sub">For marketing campaigns, simple product launches and mini-shop portfolios.</p><ul class="feature-list"><li>1 responsive page: hero, about, services/products and contact</li><li>Optimised for mobile, tablet and desktop</li><li>WhatsApp button and one basic enquiry form</li><li>Basic SEO: page title and meta description</li><li>Domain and hosting are not included</li></ul><a class="btn btn-primary" href="#checkout" onclick="openCheckout('landing-page'); return false;"><span>BUY</span><img class="stripe-button-logo" src="img/StripeLogo.png" alt="Stripe" loading="lazy"></a></article>
-      <article class="price-card premium"><span class="plan-tag">PREMIUM</span><h3>Premium Standard</h3><div class="kn-seasonal-price"><div class="kn-seasonal-price-top"><span class="kn-original-price">RM 900</span><span class="kn-discount-label">30% OFF</span></div><div class="price kn-discounted-price">RM 630.00</div><p class="kn-seasonal-note">Seasonal Sale 2026 · Website Development only</p></div><p class="price-sub">A five-page website for businesses and organisations that need a clearer, more complete online presence.</p><ul class="feature-list"><li>Website with up to 5 main pages</li><li>Responsive design aligned with your business identity</li><li>Product, service or portfolio gallery</li><li>Enquiry form and WhatsApp contact link</li><li>Basic on-page SEO and sitemap setup</li><li>Domain and hosting are purchased separately</li></ul><a class="btn btn-primary" href="#checkout" onclick="openCheckout('premium-standard'); return false;"><span>BUY</span><img class="stripe-button-logo" src="img/StripeLogo.png" alt="Stripe" loading="lazy"></a></article>
+      <article class="price-card"><span class="plan-tag">LANDING PAGE</span><h3>Landing Page Package</h3><div class="kn-seasonal-price"><div class="kn-seasonal-price-top"><span class="kn-original-price">RM 299</span><span class="kn-discount-label">50% OFF</span></div><div class="price kn-discounted-price">RM 149.50</div><p class="kn-seasonal-note">Seasonal Sale 2026 · Website Development only</p></div><p class="price-sub">For marketing campaigns, simple product launches and mini-shop portfolios.</p><ul class="feature-list"><li>1 responsive page: hero, about, services/products and contact</li><li>Optimised for mobile, tablet and desktop</li><li>WhatsApp button and one basic enquiry form</li><li>Basic SEO: page title and meta description</li><li>Domain and hosting are not included</li></ul><a class="btn btn-primary" href="#checkout" onclick="openCheckout('landing-page'); return false;"><span>BUY</span><img class="stripe-button-logo" src="img/StripeLogo.png" alt="Stripe" loading="lazy"></a></article>
+      <article class="price-card premium"><span class="plan-tag">PREMIUM</span><h3>Premium Standard</h3><div class="kn-seasonal-price"><div class="kn-seasonal-price-top"><span class="kn-original-price">RM 900</span><span class="kn-discount-label">50% OFF</span></div><div class="price kn-discounted-price">RM 450.00</div><p class="kn-seasonal-note">Seasonal Sale 2026 · Website Development only</p></div><p class="price-sub">A five-page website for businesses and organisations that need a clearer, more complete online presence.</p><ul class="feature-list"><li>Website with up to 5 main pages</li><li>Responsive design aligned with your business identity</li><li>Product, service or portfolio gallery</li><li>Enquiry form and WhatsApp contact link</li><li>Basic on-page SEO and sitemap setup</li><li>Domain and hosting are purchased separately</li></ul><a class="btn btn-primary" href="#checkout" onclick="openCheckout('premium-standard'); return false;"><span>BUY</span><img class="stripe-button-logo" src="img/StripeLogo.png" alt="Stripe" loading="lazy"></a></article>
     </div>
 
     <details class="accordion-box">
@@ -1530,11 +1530,11 @@
 </script>
 
 <script>
-  const KN_SALE_END_AT = new Date("2026-11-28T14:19:22+08:00").getTime();
+  const KN_SALE_END_AT = new Date("2026-12-03T05:20:31+08:00").getTime();
   const knSaleActive = Date.now() < KN_SALE_END_AT;
   const KN_PACKAGES = {
-    "landing-page": { name: "Landing Page Package", price: knSaleActive ? "RM 209.30" : "RM 299" },
-    "premium-standard": { name: "Premium Standard", price: knSaleActive ? "RM 630.00" : "RM 900" }
+    "landing-page": { name: "Landing Page Package", price: knSaleActive ? "RM 149.50" : "RM 299" },
+    "premium-standard": { name: "Premium Standard", price: knSaleActive ? "RM 450.00" : "RM 900" }
   };
   const knSaleTimer = document.getElementById("kn-home-sale");
   function updateKnSaleCountdown(){
