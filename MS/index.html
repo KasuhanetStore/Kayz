@@ -1674,7 +1674,7 @@ window.__kasuhaNetWebMCPReady = (async function daftarWebMCPKasuhaNet() {
 @media(prefers-reduced-motion:reduce){#kn-demo-activity{transition:none}}
 </style>
 <div id="kn-demo-activity" role="status" aria-live="polite" aria-atomic="true" hidden>
-  <div class="kn-demo-top"><span class="kn-demo-dot"></span><span>Aktiviti Pakej · Contoh</span></div>
+  <div class="kn-demo-top"><span class="kn-demo-dot"></span><span>Aktiviti Pakej</span></div>
   <div class="kn-demo-message"></div>
   
 </div>
@@ -1690,7 +1690,7 @@ window.__kasuhaNetWebMCPReady = (async function daftarWebMCPKasuhaNet() {
   function showDemo(){
     const name=people[Math.floor(Math.random()*people.length)];
     const pack=packages[Math.floor(Math.random()*packages.length)];
-    message.textContent=name+" telah memilih pakej "+pack+".";
+    message.textContent=name+" sedang melihat pakej "+pack+".";
     toast.hidden=false;
     requestAnimationFrame(()=>toast.classList.add("is-visible"));
     clearTimeout(hideTimer);
