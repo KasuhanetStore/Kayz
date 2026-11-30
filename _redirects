@@ -1,10 +1,8 @@
-# ShopGO legacy URL -> English catalogue
-/ShopGO/ShopGO-ResidentSiteBiz /ShopGO/EN/ 301
-/ShopGO/ShopGO-ResidentSiteBiz.html /ShopGO/EN/ 301
-
-# ShopGO short EN route -> existing English page
-/ShopGO/EN /ShopGO/ShopGO/EN/index.html 200
-/ShopGO/EN/ /ShopGO/ShopGO/EN/index.html 200
+# ShopGO legacy and short routes -> canonical English catalogue
+/ShopGO/ShopGO-ResidentSiteBiz /ShopGO/ShopGO/EN/index.html 301
+/ShopGO/ShopGO-ResidentSiteBiz.html /ShopGO/ShopGO/EN/index.html 301
+/ShopGO/EN /ShopGO/ShopGO/EN/index.html 301
+/ShopGO/EN/ /ShopGO/ShopGO/EN/index.html 301
 
 # Redirect legacy duplicate homepage URLs to the canonical homepage
 /public/index.html / 301
