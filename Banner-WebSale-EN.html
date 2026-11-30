@@ -365,7 +365,7 @@ main .grid .card .package-price { align-items:center !important; }
     <div class="kn-home-sale-copy">
       <span class="kn-home-sale-kicker">KASUHANET MEGA SALE</span>
       <h2>50% OFF Website Development</h2>
-      <p>Save 50% on both website development packages.</p>
+      <p>Save 50% on both website development packages. Offer ends in <strong id="kn-sale-countdown">48:00:00</strong>.</p>
     </div>
     <a class="kn-home-sale-cta" href="#kn-sale-packages">View Packages ↗</a>
   </div>
@@ -491,6 +491,34 @@ main .grid .card .package-price { align-items:center !important; }
   </div>
   <a class="fr-link" href="/articles/custom-web-workshop.html">READ ARTICLE &rarr;</a>
 </section>
+<script id="kn-two-day-sale">
+(function(){
+ const endAt=new Date("2026-12-03T05:20:31+08:00").getTime();
+ const countdown=document.getElementById("kn-sale-countdown");
+ const active=Date.now()<endAt;
+ if(!active){
+  document.querySelectorAll(".kn-sale-price-stack").forEach(block=>{
+   const original=block.querySelector(".kn-sale-original");
+   const current=block.querySelector(".kn-sale-current");
+   const badge=block.querySelector(".kn-sale-badge");
+   const caption=block.querySelector(".kn-sale-caption");
+   if(original&&current){current.textContent=original.textContent;original.hidden=true;}
+   if(badge)badge.hidden=true;
+   if(caption)caption.textContent="Promotion ended · Original price";
+  });
+  const banner=document.getElementById("kn-home-sale");
+  if(banner){const heading=banner.querySelector("h2");const copy=banner.querySelector("p");if(heading)heading.textContent="50% promotion has ended";if(copy)copy.textContent="Original prices now apply.";}
+  return;
+ }
+ function tick(){
+  const left=endAt-Date.now();
+  if(left<=0){location.reload();return;}
+  const total=Math.floor(left/1000),days=Math.floor(total/86400),hours=Math.floor((total%86400)/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
+  if(countdown)countdown.textContent=(days?days+"d ":"")+[hours,minutes,seconds].map(v=>String(v).padStart(2,"0")).join(":");
+ }
+ tick();setInterval(tick,1000);
+})();
+</script>
 </main>
 
 
