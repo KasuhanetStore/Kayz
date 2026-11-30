@@ -1803,9 +1803,6 @@ window.__kasuhaNetWebMCPReady = (async function registerKasuhaNetWebMCP() {
   function showDemo(){
     const name=people[Math.floor(Math.random()*people.length)];
     const pack=packages[Math.floor(Math.random()*packages.length)];
-    message.textContent="A sample visitor";
-    message.textContent="A sample visitor";
-    toast.querySelector(".kn-demo-top span:last-child").textContent="DEMO · SIMULATED ACTIVITY";
     message.textContent=name+" has selected the "+pack+" package"+".";
     toast.hidden=false;
     requestAnimationFrame(()=>toast.classList.add("is-visible"));
