@@ -473,7 +473,7 @@ document.querySelectorAll('[data-shopgo-lang]').forEach(function(button){
   const categoryToggle=document.getElementById('shopgo-category-toggle');
   if(categoryToggle)categoryToggle.innerHTML=(en?'Category':'Kategori')+' <span aria-hidden="true">▾</span>';
   const categoryLabels={mainan:en?'TOYS':'MAINAN',baju:en?'CLOTHING':'BAJU',peralatan:en?'EQUIPMENT':'PERALATAN'};
-  document.querySelectorAll('[data-shopgo-category]').forEach(function(b){b.textContent=categoryLabels[b.dataset.shopgoCategory];});
+  document.querySelectorAll('#shopgo-category-menu button[data-shopgo-category]').forEach(function(b){b.textContent=categoryLabels[b.dataset.shopgoCategory];});
   document.querySelectorAll('.shopgo-preview-trigger').forEach(function(b){b.textContent=en?'SELECT':'PILIH';});
   const done=document.getElementById('shopgo-preview-done');if(done)done.textContent=en?'CLOSE PREVIEW':'TUTUP PREVIEW';
  });
