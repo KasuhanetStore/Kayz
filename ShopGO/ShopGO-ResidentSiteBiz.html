@@ -198,6 +198,39 @@
   @media(max-width:560px){.shopgo-header-inner{min-height:60px;padding:9px 14px}.shopgo-brand{font-size:17px}.shopgo-brand img{height:32px;max-width:125px}.shopgo-main{padding:28px 14px 42px}.shopgo-product-grid{grid-template-columns:repeat(1,minmax(0,1fr));gap:15px}.shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{height:220px}.shopgo-preview-box{grid-template-columns:1fr;padding:13px}.shopgo-preview-image-wrap{min-height:220px}}
 </style>
 
+
+<style id="shopgo-silver-hd-footer">
+body.shopgo-clean{background-color:#c9cdd3;background-image:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.98),transparent 38%),radial-gradient(ellipse at 88% 22%,rgba(255,255,255,.72),transparent 34%),linear-gradient(135deg,#f8fafc 0%,#dfe3e8 18%,#b9bec6 38%,#f5f6f8 56%,#c5cad1 76%,#eef0f3 100%);background-attachment:fixed}
+.shopgo-main{position:relative}
+.shopgo-main:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;background:repeating-linear-gradient(115deg,rgba(255,255,255,.32) 0,rgba(255,255,255,.32) 1px,transparent 1px,transparent 5px)}
+.shopgo-card,.toon-card{background:linear-gradient(155deg,#fff 0%,#f7f8fa 62%,#e9edf1 100%)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 7px 24px rgba(45,55,72,.13),inset 0 1px 0 #fff!important}
+.shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{background:linear-gradient(145deg,#fdfefe,#e7ebf0)!important}
+.shopgo-broadcast{display:flex;justify-content:center;align-items:center;margin:24px auto 18px;padding:0 16px}
+.shopgo-broadcast a{display:inline-block;line-height:0}
+.shopgo-broadcast img{display:block;width:700px;max-width:96vw;height:auto;object-fit:contain;border-radius:8px}
+.shopgo-official-footer{position:relative;isolation:isolate;overflow:hidden;width:100%;margin-top:30px;padding:36px 0 20px;background:rgba(8,9,13,.96);border-top:1px solid rgba(255,255,255,.12);color:#aeb2c0;font-size:13px}
+.shopgo-official-footer:before{content:"";position:absolute;inset:0;background:url("/img/LogoOfficialTeks.png") center center/contain no-repeat;opacity:.05;pointer-events:none;z-index:0}
+.shopgo-footer-container{position:relative;z-index:1;width:min(1120px,calc(100% - 36px));margin:0 auto}
+.shopgo-footer-grid{display:grid;grid-template-columns:1.4fr .8fr .8fr 1fr;gap:30px;align-items:start;margin-bottom:28px}
+.shopgo-footer-col{min-width:0;text-align:left}
+.shopgo-footer-col h4{color:#ff7187;font:800 15px/1.4 Arial,sans-serif;margin:0 0 14px;letter-spacing:.5px}
+.shopgo-footer-col ul{list-style:none;padding:0;margin:0}
+.shopgo-footer-col ul li{min-height:19.5px;line-height:19.5px;margin-bottom:8px}
+.shopgo-footer-col ul li a,.shopgo-footer-col ul li span{color:#aeb2c0;text-decoration:none;font-size:13px;line-height:1.5}
+.shopgo-footer-col ul li a:hover{color:#ff667d}
+.shopgo-brand-col .shopgo-neon-title{font:900 clamp(20px,2.8vw,26px)/1.25 Arial,sans-serif;margin:0 0 10px;letter-spacing:-.5px;color:#f6f7fb}
+.shopgo-brand-col .shopgo-neon-title span{background:linear-gradient(90deg,#4f31e8,#e600a4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shopgo-typing-box h3{font:800 11px/1.5 Arial,sans-serif;margin:0 0 8px;letter-spacing:1px;text-transform:uppercase}
+.shopgo-brand-purple{color:#8b7cff}.shopgo-brand-pink{color:#ff65bd}
+.shopgo-typing-box p{font:400 11px/1.5 Arial,sans-serif;color:#b9bdca;margin:4px 0;overflow-wrap:anywhere}
+.shopgo-social-icons{display:flex;gap:12px;align-items:center}
+.shopgo-social-icons a{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.22);color:#f6f7fb;font-size:16px;text-decoration:none;box-shadow:0 4px 15px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:all .25s}
+.shopgo-social-icons a:hover{background:linear-gradient(145deg,#fff,#d0d4e2);color:#08090d;transform:translateY(-3px);border-color:#fff}
+.shopgo-footer-bottom{text-align:center;border-top:1px solid rgba(255,255,255,.06);padding-top:20px;font:11px/1.5 Orbitron,Arial,sans-serif;color:#8c909e;letter-spacing:.5px}
+@media(max-width:768px){.shopgo-footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:480px){.shopgo-footer-grid{grid-template-columns:1fr;gap:20px}}
+</style>
+<script>document.getElementById("shopgo-footer-year").textContent=new Date().getFullYear();</script>
 </head>
 <body class="shopgo-clean">
 <header class="shopgo-header">
@@ -230,7 +263,32 @@
     </article>
   </div>
 </main>
-<footer class="shopgo-footer">© 2026 KasuhaNET.STORE · ShopGO</footer>
+
+<div id="broadcast-footer-preview" class="shopgo-broadcast"><a href="/broadcast.png" target="_blank" rel="noopener" aria-label="Lihat imej siaran KasuhaNET"><img src="/broadcast.png" alt="KasuhaNET Broadcast" loading="lazy"></a></div>
+<footer class="shopgo-official-footer">
+ <div class="shopgo-footer-container">
+  <div class="shopgo-footer-grid">
+   <div class="shopgo-footer-col shopgo-brand-col">
+    <h2 class="shopgo-neon-title">Kasuha<span>NET.STORE</span></h2>
+    <div class="shopgo-typing-box">
+     <h3><span class="shopgo-brand-purple">KasuhaNET •</span> <span class="shopgo-brand-pink">PLATFORM KEDAI DIGITAL</span></h3>
+     <p>www.Kasuhanet.store/ | EN</p><p>www.Kasuhanet.store/MS | Bahasa Melayu</p>
+     <p>Email: kasuhazukarnain@kasuhanet.store</p><p>Johor Bahru, Johor. MALAYSIA</p>
+    </div>
+   </div>
+   <div class="shopgo-footer-col"><h4>Servis</h4><ul><li><span>CommandCanDo</span></li><li><span>MyAffiliate</span></li><li><span>Panduan Teknikal</span></li></ul></div>
+   <div class="shopgo-footer-col"><h4>Sumber</h4><ul>
+    <li><a href="/About-Us/MS/">Tentang Kami</a></li><li><a href="/Support/MS/">Sokongan</a></li><li><a href="/Privacy-Policy/MS/">Polisi Privasi</a></li><li><a href="/guides/MS/">Pusat Panduan</a></li><li><a href="/MS/FAQ/">Soalan Lazim</a></li>
+   </ul></div>
+   <div class="shopgo-footer-col"><h4>Ikuti Kami</h4><div class="shopgo-social-icons">
+    <a href="https://www.facebook.com/share/1BfeDZJqjP/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+    <a href="https://tiktok.com/@kasuhanet.store" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+    <a href="https://t.me/kasuhanetstorebot" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+   </div></div>
+  </div>
+  <div class="shopgo-footer-bottom">© <span id="shopgo-footer-year"></span> <strong>Kasuhanet Resources (202503248308).</strong> Hak Cipta Terpelihara.</div>
+ </div>
+</footer>
 <div id="shopgo-preview" class="shopgo-preview-overlay" role="dialog" aria-modal="true" aria-labelledby="shopgo-preview-title">
  <div class="shopgo-preview-box">
   <div class="shopgo-preview-image-wrap">
