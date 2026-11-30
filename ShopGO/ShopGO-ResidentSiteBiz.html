@@ -147,6 +147,20 @@
         }
     
     
+
+        /* ShopGO product preview modal */
+        .shopgo-preview-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.68);backdrop-filter:blur(5px)}
+        .shopgo-preview-overlay.is-open{display:flex;animation:shopgoFade .18s ease}
+        .shopgo-preview-box{width:min(900px,100%);max-height:92vh;overflow:auto;background:#FFFDF5;border:4px solid #18181B;border-radius:26px;box-shadow:10px 10px 0 #18181B;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px;animation:shopgoPop .2s cubic-bezier(.34,1.56,.64,1)}
+        .shopgo-preview-image-wrap{position:relative;min-height:280px;background:#fff;border:3px solid #18181B;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+        .shopgo-preview-image{width:100%;height:100%;max-height:430px;object-fit:contain}
+        .shopgo-preview-nav{position:absolute;top:50%;transform:translateY(-50%);border:3px solid #18181B;background:#FFD60A;border-radius:50%;width:42px;height:42px;font-weight:900}
+        .shopgo-preview-nav.prev{left:9px}.shopgo-preview-nav.next{right:9px}
+        .shopgo-preview-close{position:absolute;right:12px;top:12px;z-index:2;width:40px;height:40px;border:3px solid #18181B;border-radius:50%;background:#FF4D8D;color:#fff;font-size:22px;font-weight:900}
+        .shopgo-preview-action{width:100%;margin-top:18px;padding:13px;border:3px solid #18181B;border-radius:14px;background:#FFD60A;color:#18181B;font-family:Fredoka,sans-serif;font-size:19px;font-weight:700;box-shadow:4px 4px 0 #18181B}
+        .shopgo-preview-trigger{width:100%;padding:10px;border:3px solid #18181B;border-radius:12px;background:#00E5FF;font-family:Fredoka,sans-serif;font-weight:700;box-shadow:4px 4px 0 #18181B}
+        @keyframes shopgoFade{from{opacity:0}to{opacity:1}}@keyframes shopgoPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+        @media(max-width:640px){.shopgo-preview-box{grid-template-columns:1fr;gap:14px;padding:14px;border-radius:20px}.shopgo-preview-image-wrap{min-height:230px}.shopgo-preview-image{max-height:300px}}
     </style>
 </head>
 <body class="antialiased selection:bg-toon-pink selection:text-white">
@@ -444,17 +458,69 @@
     </footer>
 
     <!-- Katalog produk akan diaktifkan selepas data pembekal disahkan. -->
+<div id="shopgo-preview" class="shopgo-preview-overlay" role="dialog" aria-modal="true" aria-labelledby="shopgo-preview-title">
+ <div class="shopgo-preview-box">
+  <div class="shopgo-preview-image-wrap">
+   <button type="button" class="shopgo-preview-close" id="shopgo-preview-close" aria-label="Tutup">×</button>
+   <img id="shopgo-preview-image" class="shopgo-preview-image" alt="">
+   <button type="button" class="shopgo-preview-nav prev" id="shopgo-preview-prev" aria-label="Gambar sebelumnya">‹</button>
+   <button type="button" class="shopgo-preview-nav next" id="shopgo-preview-next" aria-label="Gambar seterusnya">›</button>
+   <span id="shopgo-preview-count" class="absolute bottom-3 right-3 rounded-full border-2 border-toon-ink bg-white px-3 py-1 text-xs font-black"></span>
+  </div>
+  <div class="relative flex flex-col justify-center py-2">
+   <span id="shopgo-preview-category" class="text-xs font-extrabold uppercase text-gray-500"></span>
+   <h3 id="shopgo-preview-title" class="font-toon text-3xl font-bold mt-2"></h3>
+   <p id="shopgo-preview-description" class="font-bold text-gray-700 mt-3"></p>
+   <p id="shopgo-preview-sku" class="text-xs font-extrabold text-gray-500 mt-3"></p>
+   <strong id="shopgo-preview-price" class="font-toon text-3xl mt-4"></strong>
+   <button type="button" class="shopgo-preview-action" id="shopgo-preview-done">TUTUP PREVIEW</button>
+  </div>
+ </div>
+</div>
 <script>
 (async function loadShopGOCatalog(){
  const grid=document.getElementById('shopgo-product-grid');if(!grid)return;
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const items=[];
+ const modal=document.getElementById('shopgo-preview'),photo=document.getElementById('shopgo-preview-image');
+ let activeProduct=null,photoIndex=0,photoList=[];
+ function openPreview(index){
+  activeProduct=items[index];if(!activeProduct)return;
+  const p=activeProduct;
+  const raw=[p.image_url,...(Array.isArray(p.images)?p.images:[]),...(Array.isArray(p.image_urls)?p.image_urls:[]),...(Array.isArray(p.gallery)?p.gallery:[])];
+  photoList=[...new Set(raw.map(x=>typeof x==='string'?x:(x&& (x.url||x.image_url))).filter(Boolean))];
+  photoIndex=0;
+  document.getElementById('shopgo-preview-title').textContent=p.name||'Produk';
+  document.getElementById('shopgo-preview-category').textContent=p.category||'';
+  document.getElementById('shopgo-preview-description').textContent=p.description||p.short_description||'Maklumat lanjut produk akan dikemas kini.';
+  document.getElementById('shopgo-preview-sku').textContent=p.sku?'SKU: '+p.sku:'';
+  document.getElementById('shopgo-preview-price').textContent='RM '+Number(p.sale_price||0).toFixed(2);
+  updatePhoto();modal.classList.add('is-open');document.body.style.overflow='hidden';
+ }
+ function updatePhoto(){
+  const src=photoList[photoIndex];photo.src=src||'';photo.alt=activeProduct?.name||'Imej produk';
+  photo.style.display=src?'block':'none';
+  document.getElementById('shopgo-preview-count').textContent=photoList.length?(photoIndex+1)+' / '+photoList.length:'Tiada gambar';
+  const multi=photoList.length>1;
+  document.getElementById('shopgo-preview-prev').style.display=multi?'block':'none';
+  document.getElementById('shopgo-preview-next').style.display=multi?'block':'none';
+ }
+ function closePreview(){modal.classList.remove('is-open');document.body.style.overflow='';}
+ document.getElementById('shopgo-preview-close').addEventListener('click',closePreview);
+ document.getElementById('shopgo-preview-done').addEventListener('click',closePreview);
+ document.getElementById('shopgo-preview-prev').addEventListener('click',()=>{if(photoList.length){photoIndex=(photoIndex-1+photoList.length)%photoList.length;updatePhoto();}});
+ document.getElementById('shopgo-preview-next').addEventListener('click',()=>{if(photoList.length){photoIndex=(photoIndex+1)%photoList.length;updatePhoto();}});
+ modal.addEventListener('click',e=>{if(e.target===modal)closePreview();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))closePreview();});
+ grid.addEventListener('click',e=>{const btn=e.target.closest('[data-shopgo-preview]');if(btn)openPreview(Number(btn.dataset.shopgoPreview));});
  try{
   const response=await fetch('/api/shopgo-products',{cache:'no-store'});if(!response.ok)throw new Error('catalog unavailable');
-  const data=await response.json(),items=Array.isArray(data.products)?data.products:[];
-  if(!items.length)return;
-  grid.innerHTML=items.map(p=>{
-   const img=p.image_url?'<img src="'+String(p.image_url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="" loading="lazy" class="w-full h-52 object-contain bg-white rounded-xl">':'<div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-5xl">🧸</div>';
-   const safe=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div></article>';
+  const data=await response.json(),products=Array.isArray(data.products)?data.products:[];
+  if(!products.length)return;
+  items.push(...products);
+  grid.innerHTML=items.map((p,i)=>{
+   const img=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" class="w-full h-52 object-contain bg-white rounded-xl">':'<div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-5xl">🧸</div>';
+   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">LIHAT PRODUK</button></article>';
   }).join('');
  }catch(e){console.warn('ShopGO catalogue:',e);}
 })();
