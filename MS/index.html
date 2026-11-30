@@ -846,6 +846,11 @@
 @keyframes knCheckoutGlow{0%{box-shadow:0 0 0 1px rgba(0,240,255,.08),0 18px 55px rgba(0,0,0,.5),0 0 20px rgba(0,210,255,.12)}100%{box-shadow:0 0 0 1px rgba(0,240,255,.2),0 18px 55px rgba(0,0,0,.5),0 0 38px rgba(0,210,255,.24),0 0 58px rgba(79,49,232,.12)}}
 @keyframes knParticleAura{from{opacity:.55;filter:hue-rotate(0deg)}to{opacity:1;filter:hue-rotate(24deg)}}
 @media(prefers-reduced-motion:reduce){#knCheckout::before,#knCheckout .kn-checkout-panel,#knCheckout.kn-particle-active .kn-checkout-panel{animation:none!important}#knCheckout .kn-checkout-particle-canvas{display:none!important}}
+
+/* Lightweight checkout: remove animated background and particle effects */
+#knCheckout::before{content:none!important;animation:none!important}
+#knCheckout .kn-checkout-panel{animation:none!important;filter:none!important}
+#knCheckout .kn-checkout-particle-canvas{display:none!important}
 </style>
 
 
@@ -1466,8 +1471,7 @@
   let checkoutParticles=[],checkoutParticleFrame=0,checkoutParticleRunning=false,checkoutParticleWidth=0,checkoutParticleHeight=0;
   function resizeCheckoutParticles(){const bounds=checkoutModal.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);checkoutParticleWidth=bounds.width;checkoutParticleHeight=bounds.height;particleCanvas.width=Math.max(1,Math.round(bounds.width*dpr));particleCanvas.height=Math.max(1,Math.round(bounds.height*dpr));particleContext.setTransform(dpr,0,0,dpr,0,0);const count=window.innerWidth<600?34:62;checkoutParticles=Array.from({length:count},()=>({x:Math.random()*checkoutParticleWidth,y:Math.random()*checkoutParticleHeight,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,radius:Math.random()*1.45+.55,alpha:Math.random()*.48+.24}));}
   function drawCheckoutParticles(){if(!checkoutParticleRunning||!particleContext)return;particleContext.clearRect(0,0,checkoutParticleWidth,checkoutParticleHeight);for(let i=0;i<checkoutParticles.length;i++){const p=checkoutParticles[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=checkoutParticleWidth;if(p.x>checkoutParticleWidth)p.x=0;if(p.y<0)p.y=checkoutParticleHeight;if(p.y>checkoutParticleHeight)p.y=0;for(let j=i+1;j<checkoutParticles.length;j++){const q=checkoutParticles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<112){particleContext.beginPath();particleContext.moveTo(p.x,p.y);particleContext.lineTo(q.x,q.y);particleContext.strokeStyle="rgba(0,220,255,"+((1-dist/112)*.16)+")";particleContext.lineWidth=.7;particleContext.stroke();}}particleContext.beginPath();particleContext.arc(p.x,p.y,p.radius,0,Math.PI*2);particleContext.fillStyle="rgba(105,238,255,"+p.alpha+")";particleContext.shadowBlur=9;particleContext.shadowColor="rgba(0,220,255,.8)";particleContext.fill();}particleContext.shadowBlur=0;const flowY=(Date.now()*.025)%(checkoutParticleHeight+120)-60,flow=particleContext.createLinearGradient(0,flowY,checkoutParticleWidth,flowY+35);flow.addColorStop(0,"rgba(0,240,255,0)");flow.addColorStop(.5,"rgba(0,240,255,.10)");flow.addColorStop(1,"rgba(79,49,232,0)");particleContext.fillStyle=flow;particleContext.fillRect(0,flowY,checkoutParticleWidth,35);checkoutParticleFrame=requestAnimationFrame(drawCheckoutParticles);}
-  function startCheckoutParticles(){checkoutModal.classList.add("kn-particle-active");if(reduceCheckoutMotion||checkoutParticleRunning)return;resizeCheckoutParticles();checkoutParticleRunning=true;checkoutParticleFrame=requestAnimationFrame(drawCheckoutParticles);}
-  function stopCheckoutParticles(){checkoutParticleRunning=false;cancelAnimationFrame(checkoutParticleFrame);checkoutModal.classList.remove("kn-particle-active");}
+  function startCheckoutParticles(){} function stopCheckoutParticles(){}
   window.addEventListener("resize",()=>{if(checkoutParticleRunning)resizeCheckoutParticles();},{passive:true});
 
   function openCheckout(packageId) {
