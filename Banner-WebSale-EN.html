@@ -793,7 +793,6 @@ main .grid .card .package-price { align-items:center !important; }
 @media(prefers-reduced-motion:reduce){#kn-demo-activity{transition:none}}
 </style>
 <div id="kn-demo-activity" role="status" aria-live="polite" aria-atomic="true" hidden>
-  <div class="kn-demo-top"><span class="kn-demo-dot"></span><span>Package Activity</span></div>
   <div class="kn-demo-message"></div>
   
 </div>
@@ -801,23 +800,37 @@ main .grid .card .package-price { align-items:center !important; }
 (function(){
   const toast=document.getElementById("kn-demo-activity");
   if(!toast)return;
-  const people=["Alif***","Nur A***","Muh***","Siti H***","Amir***","Nad***","Far***","Alya***","Ada***","Izz***","Hak***","Sar***"];
-  const packages=["Landing Page","Premium Standard"];
   const message=toast.querySelector(".kn-demo-message");
+  let purchases=[];
   let hideTimer;
+  let refreshTimer;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function showDemo(){
-    const name=people[Math.floor(Math.random()*people.length)];
-    const pack=packages[Math.floor(Math.random()*packages.length)];
-    message.textContent=name+" is viewing the "+pack+" package"+".";
+  async function loadPurchases(){
+    try{
+      const response=await fetch("/api/recent-purchases",{cache:"no-store",credentials:"same-origin"});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(Array.isArray(data.purchases))purchases=data.purchases.filter(item=>item&&item.name&&item.package);
+    }catch{}
+  }
+  function showPurchase(){
+    if(!purchases.length)return;
+    const item=purchases[Math.floor(Math.random()*purchases.length)];
+    message.textContent=item.name+" has purchased "+item.package+".";
     toast.hidden=false;
     requestAnimationFrame(()=>toast.classList.add("is-visible"));
     clearTimeout(hideTimer);
-    hideTimer=setTimeout(()=>{toast.classList.remove("is-visible");setTimeout(()=>{toast.hidden=true;},reduced?0:380);},6500);
-    const next=8000+Math.floor(Math.random()*10000);
-    setTimeout(showDemo,next);
+    hideTimer=setTimeout(()=>{
+      toast.classList.remove("is-visible");
+      setTimeout(()=>{toast.hidden=true;},reduced?0:380);
+    },6500);
+    clearTimeout(refreshTimer);
+    refreshTimer=setTimeout(async()=>{
+      await loadPurchases();
+      showPurchase();
+    },8000+Math.floor(Math.random()*10000));
   }
-  setTimeout(showDemo,3000);
+  loadPurchases().then(()=>{if(purchases.length)setTimeout(showPurchase,3000);});
 })();
 </script>
 </body>
