@@ -18,7 +18,7 @@ function getCheckoutPackageAmount(packageId) {
   const item = PACKAGES[packageId];
   if (!item) return 0;
   return packageId === "landing-page" || packageId === "premium-standard"
-    ? Math.round(item.amount * 0.7)
+    ? Math.round(item.amount * 0.5)
     : item.amount;
 }
 
@@ -154,7 +154,7 @@ export async function onRequestPost(context) {
   const hasSeasonalDiscount = !isWorkshopOrder && rawPackageIds.some(id => id === "landing-page" || id === "premium-standard");
   const orderName = (isWorkshopOrder
     ? selectedServices.map(service => service.name).join(", ")
-    : selectedPackages.map(item => item.name).join(" + ")) + (hasSeasonalDiscount ? " (Seasonal Sale 30% OFF)" : "");
+    : selectedPackages.map(item => item.name).join(" + ")) + (hasSeasonalDiscount ? " (KasuhaNET Mega Sale 50% OFF)" : "");
   const amount = isWorkshopOrder
     ? selectedServices.reduce((sum, service) => sum + service.amount, 0)
     : rawPackageIds.reduce((sum, id) => sum + getCheckoutPackageAmount(id), 0);
@@ -241,8 +241,8 @@ export async function onRequestPost(context) {
   form.set("metadata[customer_email]", email);
   form.set("metadata[customer_phone]", phone);
   if (hasSeasonalDiscount) {
-    form.set("metadata[promotion]", "seasonal-sale-2026");
-    form.set("metadata[discount_percent]", "30");
+    form.set("metadata[promotion]", "kasuhanet-mega-sale-50");
+    form.set("metadata[discount_percent]", "50");
   }
 
   let stripeResponse;
