@@ -14,10 +14,13 @@ const PACKAGES = {
   "termux-linux-full-setup": { name: "Termux Linux Full Setup", amount: 5900 }
 };
 
+const SALE_END_AT = new Date("2026-12-03T05:20:31+08:00").getTime();
+function isSaleActive() { return Date.now() < SALE_END_AT; }
+
 function getCheckoutPackageAmount(packageId) {
   const item = PACKAGES[packageId];
   if (!item) return 0;
-  return packageId === "landing-page" || packageId === "premium-standard"
+  return isSaleActive() && (packageId === "landing-page" || packageId === "premium-standard")
     ? Math.round(item.amount * 0.5)
     : item.amount;
 }
@@ -151,7 +154,7 @@ export async function onRequestPost(context) {
 
   const isWorkshopOrder = selectedServices.length > 0;
   const isPackageBundle = selectedPackages.length > 1 && !isWorkshopOrder;
-  const hasSeasonalDiscount = !isWorkshopOrder && rawPackageIds.some(id => id === "landing-page" || id === "premium-standard");
+  const hasSeasonalDiscount = isSaleActive() && !isWorkshopOrder && rawPackageIds.some(id => id === "landing-page" || id === "premium-standard");
   const orderName = (isWorkshopOrder
     ? selectedServices.map(service => service.name).join(", ")
     : selectedPackages.map(item => item.name).join(" + ")) + (hasSeasonalDiscount ? " (KasuhaNET Mega Sale 50% OFF)" : "");
