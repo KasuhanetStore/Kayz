@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4280897190566760" crossorigin="anonymous"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Terokai produk di ShopGO, lihat maklumat produk dan pilihan kategori yang tersedia.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>ShopGO | Katalog Produk</title>
+    
+    <!-- Google Fonts: Fredoka (Tajuk Kartun Bulat) & Nunito (Teks Jelas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Konfigurasi Tema Kartun HD -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'toon-yellow': '#FFD60A',
+                        'toon-pink': '#FF4D8D',
+                        'toon-cyan': '#00E5FF',
+                        'toon-lime': '#A3FF12',
+                        'toon-purple': '#9D4EDD',
+                        'toon-orange': '#FF7B00',
+                        'toon-cream': '#FFFDF5',
+                        'toon-ink': '#18181B',
+                    },
+                    boxShadow: {
+                        'toon': '6px 6px 0px 0px #18181B',
+                        'toon-sm': '4px 4px 0px 0px #18181B',
+                        'toon-lg': '10px 10px 0px 0px #18181B',
+                        'toon-xl': '14px 14px 0px 0px #18181B',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Gaya Asas & Corak Latar Belakang Kartun */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FFFDF5;
+            color: #18181B;
+            background-image: radial-gradient(#18181B 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-toon {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Kesan Tekan Butang Kartun 3D */
+        .toon-btn {
+            border: 3.5px solid #18181B;
+            box-shadow: 5px 5px 0px 0px #18181B;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .toon-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px 0px #18181B;
+        }
+        .toon-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 1px 1px 0px 0px #18181B;
+        }
+
+        /* Kad Produk Kartun */
+        .toon-card {
+            border: 4px solid #18181B;
+            box-shadow: 8px 8px 0px 0px #18181B;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .toon-card:hover {
+            transform: translateY(-6px) rotate(-0.5deg);
+            box-shadow: 12px 12px 0px 0px #18181B;
+        }
+
+        /* Animasi Terapung & Melantun */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(10px) rotate(-4deg); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+        .animate-float-rev { animation: floatReverse 4.5s ease-in-out infinite; }
+        .animate-spin-slow { animation: spinSlow 16s linear infinite; }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 22s linear infinite;
+        }
+
+        /* Butang Tapak Masuk Niaga: kilauan kuning HD */
+        @keyframes shopgoYellowPulse {
+            0%, 100% { box-shadow: 5px 5px 0 #18181B, 0 0 8px rgba(255,214,10,.65), 0 0 16px rgba(255,214,10,.4); filter: brightness(1); }
+            50% { box-shadow: 5px 5px 0 #18181B, 0 0 16px rgba(255,214,10,1), 0 0 30px rgba(255,214,10,.85), 0 0 46px rgba(255,214,10,.55); filter: brightness(1.12); }
+        }
+        .shopgo-entry-button { animation: shopgoYellowPulse 1.35s ease-in-out infinite; text-decoration: none; }
+        .shopgo-entry-button:hover { animation-duration: .75s; }
+        @media (prefers-reduced-motion: reduce) { .shopgo-entry-button { animation: none; } }
+
+        /* Garisan Teks Kartun (Text Stroke) */
+        .text-stroke {
+            -webkit-text-stroke: 2px #18181B;
+            paint-order: stroke fill;
+        }
+        .text-stroke-lg {
+            -webkit-text-stroke: 3px #18181B;
+            paint-order: stroke fill;
+        }
+
+        /* Custom Scrollbar Kartun */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFDF5;
+            border-left: 3px solid #18181B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD60A;
+            border: 3px solid #18181B;
+            border-radius: 999px;
+        }
+    
+    
+
+        /* ShopGO product preview modal */
+        .shopgo-preview-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.68);backdrop-filter:blur(5px)}
+        .shopgo-preview-overlay.is-open{display:flex;animation:shopgoFade .18s ease}
+        .shopgo-preview-box{width:min(900px,100%);max-height:92vh;overflow:auto;background:#FFFDF5;border:4px solid #18181B;border-radius:26px;box-shadow:10px 10px 0 #18181B;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px;animation:shopgoPop .2s cubic-bezier(.34,1.56,.64,1)}
+        .shopgo-preview-image-wrap{position:relative;min-height:280px;background:#fff;border:3px solid #18181B;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+        .shopgo-preview-image{width:100%;height:100%;max-height:430px;object-fit:contain}
+        .shopgo-preview-nav{position:absolute;top:50%;transform:translateY(-50%);border:3px solid #18181B;background:#FFD60A;border-radius:50%;width:42px;height:42px;font-weight:900}
+        .shopgo-preview-nav.prev{left:9px}.shopgo-preview-nav.next{right:9px}
+        .shopgo-preview-close{position:absolute;right:12px;top:12px;z-index:2;width:40px;height:40px;border:3px solid #18181B;border-radius:50%;background:#FF4D8D;color:#fff;font-size:22px;font-weight:900}
+        .shopgo-preview-action{width:100%;margin-top:18px;padding:13px;border:3px solid #18181B;border-radius:14px;background:#FFD60A;color:#18181B;font-family:Fredoka,sans-serif;font-size:19px;font-weight:700;box-shadow:4px 4px 0 #18181B}
+        .shopgo-preview-trigger{width:100%;padding:10px;border:3px solid #18181B;border-radius:12px;background:#00E5FF;font-family:Fredoka,sans-serif;font-weight:700;box-shadow:4px 4px 0 #18181B}
+        @keyframes shopgoFade{from{opacity:0}to{opacity:1}}@keyframes shopgoPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+        @media(max-width:640px){.shopgo-preview-box{grid-template-columns:1fr;gap:14px;padding:14px;border-radius:20px}.shopgo-preview-image-wrap{min-height:230px}.shopgo-preview-image{max-height:300px}}
+    </style>
+
+<style id="shopgo-clean-layout">
+  body.shopgo-clean{margin:0;background:#f3f4f6;color:#1f2937;font-family:Arial,Helvetica,sans-serif;background-image:none;overflow-x:hidden}
+  .shopgo-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .shopgo-header-inner{max-width:1180px;min-height:68px;padding:10px 20px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .shopgo-brand{display:flex;align-items:center;gap:10px;color:#111827;text-decoration:none;font-size:20px;font-weight:800}
+  .shopgo-brand img{width:auto;height:38px;max-width:150px;object-fit:contain}
+  .shopgo-brand span{border-left:1px solid #e5e7eb;padding-left:10px}
+  .shopgo-language{display:flex;gap:4px;padding:4px;border:1px solid #e5e7eb;border-radius:10px;background:#f3f4f6}
+  .shopgo-language button,.shopgo-language a{display:inline-block;text-decoration:none;border:0;border-radius:7px;padding:7px 13px;background:transparent;color:#4b5563;font-size:12px;font-weight:700;cursor:pointer}
+  .shopgo-language button.active,.shopgo-language a.active{background:#2563eb;color:#fff;box-shadow:0 1px 3px #0002}
+  .shopgo-main{max-width:1180px;margin:0 auto;padding:38px 20px 56px}
+  .shopgo-main>h1{margin:0 0 10px;text-align:center;font:700 clamp(25px,4vw,34px)/1.2 Arial,sans-serif;color:#111827}
+  .shopgo-main>p{max-width:680px;margin:0 auto 30px;text-align:center;color:#6b7280;font-size:15px;line-height:1.6}
+  .shopgo-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+  .shopgo-card,.toon-card{min-width:0;background:#fff;border:1px solid #e5e7eb!important;border-radius:15px!important;padding:14px!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important;display:flex;flex-direction:column;gap:12px;transition:box-shadow .2s,transform .2s}
+  .shopgo-card:hover,.toon-card:hover{transform:translateY(-3px)!important;box-shadow:0 9px 22px rgba(15,23,42,.1)!important}
+  .shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{width:100%;height:205px;object-fit:contain;background:#f9fafb;border-radius:10px;display:grid;place-items:center}
+  .shopgo-card-placeholder{font-size:64px}
+  .shopgo-card-info{flex:1}
+  .shopgo-card-info h2,.toon-card h3{margin:0;color:#111827;font:700 18px/1.35 Arial,sans-serif}
+  .shopgo-card-info p,.toon-card p{margin:6px 0;color:#6b7280;font-size:13px;line-height:1.5}
+  .shopgo-card-info strong,.toon-card strong{display:block;margin-top:10px;color:#111827;font-size:20px;font-weight:800}
+  .shopgo-preview-trigger{width:100%;padding:11px 14px;border:0!important;border-radius:9px!important;background:#2563eb!important;color:#fff!important;font:700 14px Arial,sans-serif!important;box-shadow:none!important;cursor:pointer}
+  .shopgo-preview-trigger:hover{background:#1d4ed8!important}
+  .shopgo-footer{padding:22px 16px;text-align:center;border-top:1px solid #e5e7eb;background:#fff;color:#9ca3af;font-size:12px}
+  .shopgo-preview-overlay{padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+  .shopgo-preview-box{width:min(850px,100%);max-height:92vh;overflow:auto;background:#fff;border:0;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:18px;gap:20px}
+  .shopgo-preview-image-wrap{min-height:280px;background:#f9fafb;border:0;border-radius:12px}
+  .shopgo-preview-nav{border:0;background:rgba(17,24,39,.65);color:#fff;width:38px;height:38px}
+  .shopgo-preview-close{border:0;background:#fff;color:#374151;box-shadow:0 2px 8px #0002}
+  .shopgo-preview-action{border:0;border-radius:10px;background:#2563eb;color:#fff;font:700 15px Arial,sans-serif;box-shadow:none}
+  @media(max-width:900px){.shopgo-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.shopgo-header-inner{min-height:60px;padding:9px 14px}.shopgo-brand{font-size:17px}.shopgo-brand img{height:32px;max-width:125px}.shopgo-main{padding:28px 14px 42px}.shopgo-product-grid{grid-template-columns:repeat(1,minmax(0,1fr));gap:15px}.shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{height:220px}.shopgo-preview-box{grid-template-columns:1fr;padding:13px}.shopgo-preview-image-wrap{min-height:220px}}
+</style>
+
+
+<style id="shopgo-silver-hd-footer">
+body.shopgo-clean{background-color:#c9cdd3;background-image:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.98),transparent 38%),radial-gradient(ellipse at 88% 22%,rgba(255,255,255,.72),transparent 34%),linear-gradient(135deg,#f8fafc 0%,#dfe3e8 18%,#b9bec6 38%,#f5f6f8 56%,#c5cad1 76%,#eef0f3 100%);background-attachment:fixed}
+.shopgo-main{position:relative}
+.shopgo-main:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;background:repeating-linear-gradient(115deg,rgba(255,255,255,.32) 0,rgba(255,255,255,.32) 1px,transparent 1px,transparent 5px)}
+.shopgo-card,.toon-card{background:linear-gradient(155deg,#fff 0%,#f7f8fa 62%,#e9edf1 100%)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 7px 24px rgba(45,55,72,.13),inset 0 1px 0 #fff!important}
+.shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{background:linear-gradient(145deg,#fdfefe,#e7ebf0)!important}
+.shopgo-broadcast{display:flex;justify-content:center;align-items:center;margin:24px auto 18px;padding:0 16px}
+.shopgo-broadcast a{display:inline-block;line-height:0}
+.shopgo-broadcast img{display:block;width:700px;max-width:96vw;height:auto;object-fit:contain;border-radius:8px}
+.shopgo-official-footer{position:relative;isolation:isolate;overflow:hidden;width:100%;margin-top:30px;padding:36px 0 20px;background:rgba(8,9,13,.96);border-top:1px solid rgba(255,255,255,.12);color:#aeb2c0;font-size:13px}
+.shopgo-official-footer:before{content:"";position:absolute;inset:0;background:url("/img/LogoOfficialTeks.png") center center/contain no-repeat;opacity:.05;pointer-events:none;z-index:0}
+.shopgo-footer-container{position:relative;z-index:1;width:min(1120px,calc(100% - 36px));margin:0 auto}
+.shopgo-footer-grid{display:grid;grid-template-columns:1.4fr .8fr .8fr 1fr;gap:30px;align-items:start;margin-bottom:28px}
+.shopgo-footer-col{min-width:0;text-align:left}
+.shopgo-footer-col h4{color:#ff7187;font:800 15px/1.4 Arial,sans-serif;margin:0 0 14px;letter-spacing:.5px}
+.shopgo-footer-col ul{list-style:none;padding:0;margin:0}
+.shopgo-footer-col ul li{min-height:19.5px;line-height:19.5px;margin-bottom:8px}
+.shopgo-footer-col ul li a,.shopgo-footer-col ul li span{color:#aeb2c0;text-decoration:none;font-size:13px;line-height:1.5}
+.shopgo-footer-col ul li a:hover{color:#ff667d}
+.shopgo-brand-col .shopgo-neon-title{font:900 clamp(20px,2.8vw,26px)/1.25 Arial,sans-serif;margin:0 0 10px;letter-spacing:-.5px;color:#f6f7fb}
+.shopgo-brand-col .shopgo-neon-title span{background:linear-gradient(90deg,#4f31e8,#e600a4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shopgo-typing-box h3{font:800 11px/1.5 Arial,sans-serif;margin:0 0 8px;letter-spacing:1px;text-transform:uppercase}
+.shopgo-brand-purple{color:#8b7cff}.shopgo-brand-pink{color:#ff65bd}
+.shopgo-typing-box p{font:400 11px/1.5 Arial,sans-serif;color:#b9bdca;margin:4px 0;overflow-wrap:anywhere}
+.shopgo-social-icons{display:flex;gap:12px;align-items:center}
+.shopgo-social-icons a{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.22);color:#f6f7fb;font-size:16px;text-decoration:none;box-shadow:0 4px 15px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:all .25s}
+.shopgo-social-icons a:hover{background:linear-gradient(145deg,#fff,#d0d4e2);color:#08090d;transform:translateY(-3px);border-color:#fff}
+.shopgo-footer-bottom{text-align:center;border-top:1px solid rgba(255,255,255,.06);padding-top:20px;font:11px/1.5 Orbitron,Arial,sans-serif;color:#8c909e;letter-spacing:.5px}
+@media(max-width:768px){.shopgo-footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:480px){.shopgo-footer-grid{grid-template-columns:1fr;gap:20px}}
+</style>
+
+
+<style id="shopgo-category-dropdown">
+.shopgo-header-inner{position:relative}
+.shopgo-nav{display:flex;align-items:center;margin-left:auto}
+.shopgo-category-wrap{position:relative}
+.shopgo-category-toggle{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #d1d5db;border-radius:9px;background:#fff;color:#1f2937;font:700 14px Arial,sans-serif;cursor:pointer}
+.shopgo-category-toggle:hover,.shopgo-category-toggle[aria-expanded="true"]{background:#f3f4f6;border-color:#9ca3af}
+.shopgo-category-menu{position:absolute;top:calc(100% + 9px);left:0;z-index:200;min-width:170px;padding:6px;background:#fff;border:1px solid #e5e7eb;border-radius:11px;box-shadow:0 10px 28px rgba(15,23,42,.16)}
+.shopgo-category-menu[hidden]{display:none}
+.shopgo-category-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:#374151;text-align:left;font:800 12px Arial,sans-serif;cursor:pointer}
+.shopgo-category-menu button:hover{background:#eff6ff;color:#1d4ed8}
+@media(max-width:560px){.shopgo-header-inner{flex-wrap:wrap}.shopgo-nav{margin-left:auto}.shopgo-category-toggle{padding:8px 10px;font-size:13px}.shopgo-category-menu{left:auto;right:0}}
+</style>
+<style id="shopgo-footer-shopgo-match">
+.shopgo-brand-col .shopgo-typing-box h3{font:800 20px/1.2 Arial,sans-serif;letter-spacing:normal;text-transform:none;margin:0 0 8px}
+.shopgo-brand-col .shopgo-typing-box h3 .shopgo-brand-pink{color:#111827}
+</style>
+<style id="shopgo-footer-match-header">
+html,body.shopgo-clean{min-height:100%;height:100%}
+body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.shopgo-main{flex:1 0 auto;width:100%}
+.shopgo-broadcast{flex:0 0 auto;margin-top:auto;padding-top:24px}
+.shopgo-official-footer{flex:0 0 auto;margin-top:0;background:linear-gradient(135deg,#f8fafc 0%,#e7eaee 48%,#f8fafc 100%);border-top:1px solid #d1d5db;color:#4b5563;box-shadow:0 -3px 14px rgba(31,41,55,.06)}
+.shopgo-official-footer:before{opacity:.035}
+.shopgo-footer-col h4{color:#334155}
+.shopgo-footer-col ul li a,.shopgo-footer-col ul li span{color:#4b5563}
+.shopgo-footer-col ul li a:hover{color:#2563eb}
+.shopgo-brand-col .shopgo-neon-title{color:#1f2937}
+.shopgo-brand-col .shopgo-neon-title span{background:linear-gradient(90deg,#2563eb,#0891b2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shopgo-brand-purple{color:#4f46e5}
+.shopgo-brand-pink{color:#0891b2}
+.shopgo-typing-box p{color:#64748b}
+.shopgo-social-icons a{background:linear-gradient(145deg,#fff,#e2e8f0);border:1px solid #cbd5e1;color:#334155;box-shadow:0 3px 10px rgba(15,23,42,.08),inset 0 1px 0 #fff}
+.shopgo-social-icons a:hover{background:linear-gradient(145deg,#dbeafe,#fff);color:#1d4ed8;border-color:#93c5fd}
+.shopgo-footer-bottom{border-top:1px solid #d1d5db;color:#64748b}
+@media(max-width:480px){.shopgo-official-footer{padding:26px 0 16px}.shopgo-footer-grid{gap:18px}}
+</style>
+
+<style id="shopgo-footer-compact">
+.shopgo-official-footer{padding:25px 0 14px;font-size:12px}
+.shopgo-footer-grid{gap:22px;margin-bottom:18px}
+.shopgo-footer-col h4{font-size:13px;margin-bottom:10px}
+.shopgo-footer-col ul li{min-height:17px;line-height:17px;margin-bottom:5px}
+.shopgo-footer-col ul li a,.shopgo-footer-col ul li span{font-size:12px}
+.shopgo-brand-col .shopgo-neon-title{font-size:clamp(18px,2.4vw,22px);margin-bottom:8px}
+.shopgo-typing-box h3{font-size:10px;margin-bottom:6px}
+.shopgo-typing-box p{font-size:10px;margin:3px 0}
+.shopgo-social-icons{gap:9px}
+.shopgo-social-icons a{width:33px;height:33px;font-size:14px}
+.shopgo-footer-bottom{padding-top:14px;font-size:10px}
+@media(max-width:480px){.shopgo-official-footer{padding:20px 0 12px}.shopgo-footer-grid{gap:14px;margin-bottom:14px}}
+</style>
+<style id="shopgo-broadcast-footer-tight">
+.shopgo-broadcast{margin-bottom:0!important;padding-bottom:0!important}
+.shopgo-official-footer{margin-top:0!important}
+</style>
+<style id="shopgo-broadcast-smaller">
+.shopgo-broadcast img{width:560px;max-width:88vw}
+</style>
+<script>document.getElementById("shopgo-footer-year").textContent=new Date().getFullYear();</script>
+</head>
+<body class="shopgo-clean">
+<header class="shopgo-header">
+  <div class="shopgo-header-inner">
+    <a class="shopgo-brand" href="/MS/" aria-label="KasuhaNET.STORE">
+      <img src="/img/logo3.png" alt="KasuhaNET.STORE">
+      <span>ShopGO</span>
+    </a>
+    <nav class="shopgo-nav" aria-label="Kategori produk">
+      <div class="shopgo-category-wrap">
+        <button type="button" class="shopgo-category-toggle" id="shopgo-category-toggle" aria-expanded="false" aria-controls="shopgo-category-menu">Kategori <span aria-hidden="true">▾</span></button>
+        <div class="shopgo-category-menu" id="shopgo-category-menu" hidden>
+          <button type="button" data-shopgo-category="mainan">MAINAN</button>
+          <button type="button" data-shopgo-category="baju">BAJU</button>
+          <button type="button" data-shopgo-category="peralatan">PERALATAN</button>
+        </div>
+      </div>
+    </nav>
+    <div class="shopgo-language" aria-label="Pilihan bahasa">
+      <a href="/ShopGO/ShopGO-EN-index.html" class="" >EN</a>
+      <a href="/ShopGO/ShopGO-MS-index.html" class="active" aria-current="page">BM</a>
+    </div>
+  </div>
+</header>
+<main class="shopgo-main">
+  <h1 id="shopgo-heading">Katalog Produk ShopGO</h1>
+  <p id="shopgo-subheading">Terokai pilihan produk dan lihat maklumat lanjut sebelum membuat pilihan.</p>
+  <div id="shopgo-product-grid" class="shopgo-product-grid">
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">🃏</div><div class="shopgo-card-info"><h2>Kad Pokémon</h2><p>Kad & Koleksi</p><strong>RM 1.00</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="0">PILIH</button>
+    </article>
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">🥽</div><div class="shopgo-card-info"><h2>Goggles Renang</h2><p>Aktiviti & Sukan</p><strong>RM 4.50</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="1">PILIH</button>
+    </article>
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">📱</div><div class="shopgo-card-info"><h2>Telefon Mainan</h2><p>Mainan Kanak-kanak</p><strong>RM 3.90</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="2">PILIH</button>
+    </article>
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">🎈</div><div class="shopgo-card-info"><h2>Belon Hari Jadi</h2><p>Parti & Sambutan</p><strong>RM 4.90</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="3">PILIH</button>
+    </article>
+  </div>
+</main>
+
+<div id="broadcast-footer-preview" class="shopgo-broadcast"><a href="/broadcast.png" target="_blank" rel="noopener" aria-label="Lihat imej siaran KasuhaNET"><img src="/broadcast.png" alt="KasuhaNET Broadcast" loading="lazy"></a></div>
+<footer class="shopgo-official-footer">
+ <div class="shopgo-footer-container">
+  <div class="shopgo-footer-grid">
+   <div class="shopgo-footer-col shopgo-brand-col">
+    <h2 class="shopgo-neon-title">Kasuha<span>NET.STORE</span></h2>
+    <div class="shopgo-typing-box">
+     <h3><span class="shopgo-brand-pink">ShopGO</span></h3>
+     <p>www.Kasuhanet.store/ | EN</p><p>www.Kasuhanet.store/MS | Bahasa Melayu</p>
+     <p>Email: kasuhazukarnain@kasuhanet.store</p><p>Johor Bahru, Johor. MALAYSIA</p>
+    </div>
+   </div>
+   <div class="shopgo-footer-col"><h4>Servis</h4><ul><li><span>CommandCanDo</span></li><li><span>MyAffiliate</span></li><li><span>Panduan Teknikal</span></li></ul></div>
+   <div class="shopgo-footer-col"><h4>Sumber</h4><ul>
+    <li><a href="/About-Us/MS/">Tentang Kami</a></li><li><a href="/Support/MS/">Sokongan</a></li><li><a href="/Privacy-Policy/MS/">Polisi Privasi</a></li><li><a href="/guides/MS/">Pusat Panduan</a></li><li><a href="/MS/FAQ/">Soalan Lazim</a></li>
+   </ul></div>
+   <div class="shopgo-footer-col"><h4>Ikuti Kami</h4><div class="shopgo-social-icons">
+    <a href="https://www.facebook.com/share/1BfeDZJqjP/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+    <a href="https://tiktok.com/@kasuhanet.store" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+    <a href="https://t.me/kasuhanetstorebot" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+   </div></div>
+  </div>
+  <div class="shopgo-footer-bottom">© <span id="shopgo-footer-year"></span> <strong>Kasuhanet Resources (202503248308).</strong> Hak Cipta Terpelihara.</div>
+ </div>
+</footer>
+<div id="shopgo-preview" class="shopgo-preview-overlay" role="dialog" aria-modal="true" aria-labelledby="shopgo-preview-title">
+ <div class="shopgo-preview-box">
+  <div class="shopgo-preview-image-wrap">
+   <button type="button" class="shopgo-preview-close" id="shopgo-preview-close" aria-label="Tutup">×</button>
+   <img id="shopgo-preview-image" class="shopgo-preview-image" alt="">
+   <button type="button" class="shopgo-preview-nav prev" id="shopgo-preview-prev" aria-label="Gambar sebelumnya">‹</button>
+   <button type="button" class="shopgo-preview-nav next" id="shopgo-preview-next" aria-label="Gambar seterusnya">›</button>
+   <span id="shopgo-preview-count" class="absolute bottom-3 right-3 rounded-full border-2 border-toon-ink bg-white px-3 py-1 text-xs font-black"></span>
+  </div>
+  <div class="relative flex flex-col justify-center py-2">
+   <span id="shopgo-preview-category" class="text-xs font-extrabold uppercase text-gray-500"></span>
+   <h3 id="shopgo-preview-title" class="font-toon text-3xl font-bold mt-2"></h3>
+   <p id="shopgo-preview-description" class="font-bold text-gray-700 mt-3"></p>
+   <p id="shopgo-preview-sku" class="text-xs font-extrabold text-gray-500 mt-3"></p>
+   <strong id="shopgo-preview-price" class="font-toon text-3xl mt-4"></strong>
+   <button type="button" class="shopgo-preview-action" id="shopgo-preview-done">TUTUP PREVIEW</button>
+  </div>
+ </div>
+</div>
+<script>
+(async function loadShopGOCatalog(){
+ const grid=document.getElementById('shopgo-product-grid');if(!grid)return;
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const items=[{name:'Kad Pokémon',category:'Kad & Koleksi',description:'Pembelian borong pembekal: MOQ 36 unit',sale_price:1.00,sku:'',image_url:''},{name:'Goggles Renang',category:'Aktiviti & Sukan',description:'Pembelian borong pembekal: MOQ 6 unit',sale_price:4.50,sku:'',image_url:''},{name:'Telefon Mainan',category:'Mainan Kanak-kanak',description:'Pembelian borong pembekal: MOQ 6 unit',sale_price:3.90,sku:'',image_url:''},{name:'Belon Hari Jadi',category:'Parti & Sambutan',description:'Pembelian borong pembekal: MOQ 6 unit',sale_price:4.90,sku:'',image_url:''}];
+ const modal=document.getElementById('shopgo-preview'),photo=document.getElementById('shopgo-preview-image');
+ let activeProduct=null,photoIndex=0,photoList=[];
+ function openPreview(index){
+  activeProduct=items[index];if(!activeProduct)return;
+  const p=activeProduct;
+  const raw=[p.image_url,...(Array.isArray(p.images)?p.images:[]),...(Array.isArray(p.image_urls)?p.image_urls:[]),...(Array.isArray(p.gallery)?p.gallery:[])];
+  photoList=[...new Set(raw.map(x=>typeof x==='string'?x:(x&& (x.url||x.image_url))).filter(Boolean))];
+  photoIndex=0;
+  document.getElementById('shopgo-preview-title').textContent=p.name||'Produk';
+  document.getElementById('shopgo-preview-category').textContent=p.category||'';
+  document.getElementById('shopgo-preview-description').textContent=p.description||p.short_description||'Maklumat lanjut produk akan dikemas kini.';
+  document.getElementById('shopgo-preview-sku').textContent=p.sku?'SKU: '+p.sku:'';
+  document.getElementById('shopgo-preview-price').textContent='RM '+Number(p.sale_price||0).toFixed(2);
+  updatePhoto();modal.classList.add('is-open');document.body.style.overflow='hidden';
+ }
+ function updatePhoto(){
+  const src=photoList[photoIndex];photo.src=src||'';photo.alt=activeProduct?.name||'Imej produk';
+  photo.style.display=src?'block':'none';
+  const wrap=photo.parentElement;let emoji=wrap.querySelector('.shopgo-preview-emoji');if(!src){if(!emoji){emoji=document.createElement('div');emoji.className='shopgo-preview-emoji';emoji.style.cssText='font-size:100px;line-height:1';wrap.appendChild(emoji);}emoji.textContent=({ 'Kad Pokémon':'🃏','Goggles Renang':'🥽','Telefon Mainan':'📱','Belon Hari Jadi':'🎈'})[activeProduct?.name]||'🧸';}else if(emoji)emoji.remove();
+  document.getElementById('shopgo-preview-count').textContent=photoList.length?(photoIndex+1)+' / '+photoList.length:'Tiada gambar';
+  const multi=photoList.length>1;
+  document.getElementById('shopgo-preview-prev').style.display=multi?'block':'none';
+  document.getElementById('shopgo-preview-next').style.display=multi?'block':'none';
+ }
+ function closePreview(){modal.classList.remove('is-open');document.body.style.overflow='';}
+ document.getElementById('shopgo-preview-close').addEventListener('click',closePreview);
+ document.getElementById('shopgo-preview-done').addEventListener('click',closePreview);
+ document.getElementById('shopgo-preview-prev').addEventListener('click',()=>{if(photoList.length){photoIndex=(photoIndex-1+photoList.length)%photoList.length;updatePhoto();}});
+ document.getElementById('shopgo-preview-next').addEventListener('click',()=>{if(photoList.length){photoIndex=(photoIndex+1)%photoList.length;updatePhoto();}});
+ modal.addEventListener('click',e=>{if(e.target===modal)closePreview();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))closePreview();});
+ grid.addEventListener('click',e=>{const btn=e.target.closest('[data-shopgo-preview]');if(btn)openPreview(Number(btn.dataset.shopgoPreview));});
+ try{
+  const response=await fetch('/api/shopgo-products',{cache:'no-store'});if(!response.ok)throw new Error('catalog unavailable');
+  const data=await response.json(),products=Array.isArray(data.products)?data.products:[];
+  if(!products.length)return;
+  items.splice(0,items.length,...products);
+  grid.innerHTML=items.map((p,i)=>{
+   const img=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" class="w-full h-52 object-contain bg-white rounded-xl">':'<div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-5xl">🧸</div>';
+   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3" data-shopgo-category="'+safe(p.category)+'" data-shopgo-name="'+safe(p.name)+'">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">PILIH</button></article>';
+  }).join('');
+ }catch(e){console.warn('ShopGO catalogue:',e);}
+})();
+</script>
+
+<script>
+(function(){
+ const toggle=document.getElementById('shopgo-category-toggle');
+ const menu=document.getElementById('shopgo-category-menu');
+ const grid=document.getElementById('shopgo-product-grid');
+ if(!toggle||!menu||!grid)return;
+ toggle.addEventListener('click',function(){
+  const open=toggle.getAttribute('aria-expanded')!=='true';
+  toggle.setAttribute('aria-expanded',String(open));menu.hidden=!open;
+ });
+ document.addEventListener('click',function(e){
+  if(!e.target.closest('.shopgo-category-wrap')){toggle.setAttribute('aria-expanded','false');menu.hidden=true;}
+ });
+ menu.addEventListener('click',function(e){
+  const button=e.target.closest('[data-shopgo-category]');
+  if(!button)return;
+  const key=button.dataset.shopgoCategory;
+  const rules={
+   mainan:/mainan|toy|kad|koleksi|permainan/i,
+   baju:/baju|pakaian|apparel|clothing|fashion/i,
+   peralatan:/peralatan|aktiviti|sukan|goggles|equipment/i
+  };
+  grid.querySelectorAll('article').forEach(function(card){
+   const source=(card.dataset.shopgoCategory||'')+' '+(card.dataset.shopgoName||card.innerText||'');
+   card.hidden=!rules[key].test(source);
+  });
+  toggle.innerHTML='Kategori <span aria-hidden="true">▾</span>';
+  toggle.setAttribute('aria-expanded','false');menu.hidden=true;
+ });
+})();
+</script>
+
+</body>
+</html>
