@@ -597,9 +597,10 @@ main .grid .card .package-price { align-items:center !important; }
   });
 
 
+  const knSaleActiveNow = Date.now() < new Date("2026-12-03T05:20:31+08:00").getTime();
   const KN_PACKAGES = {
-    "landing-page": { name: "Pakej Landing Page", price: "RM 149.50" },
-    "premium-standard": { name: "Premium Standard", price: "RM 450.00" }
+    "landing-page": { name: "Pakej Landing Page", price: knSaleActiveNow ? "RM 149.50" : "RM 299.00" },
+    "premium-standard": { name: "Premium Standard", price: knSaleActiveNow ? "RM 450.00" : "RM 900.00" }
   };
   let knSelectedPackage = null;
 
