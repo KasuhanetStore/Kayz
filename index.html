@@ -1795,22 +1795,13 @@ window.__kasuhaNetWebMCPReady = (async function registerKasuhaNetWebMCP() {
   const toast=document.getElementById("kn-demo-activity");
   if(!toast)return;
   const message=toast.querySelector(".kn-demo-message");
-  let purchases=[];
-  let hideTimer;
-  let refreshTimer;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  async function loadPurchases(){
-    try{
-      const response=await fetch("/api/recent-purchases",{cache:"no-store",credentials:"same-origin"});
-      if(!response.ok)return;
-      const data=await response.json();
-      if(Array.isArray(data.purchases))purchases=data.purchases.filter(item=>item&&item.name&&item.package);
-    }catch{}
-  }
-  function showPurchase(){
-    if(!purchases.length)return;
-    const item=purchases[Math.floor(Math.random()*purchases.length)];
-    message.textContent=item.name+" has purchased "+item.package+".";
+  const saleEnds=new Date("2026-12-03T05:20:31+08:00").getTime();
+  const offers=()=>Date.now()<saleEnds?["50% OFF · Landing Page RM149.50","50% OFF · Premium Standard RM450","Build your business website with KasuhaNET"]:["Landing Page · RM299","Premium Standard · RM900","Build your business website with KasuhaNET"];
+  let hideTimer;
+  function showOffer(){
+    const items=offers();
+    message.textContent=items[Math.floor(Math.random()*items.length)];
     toast.hidden=false;
     requestAnimationFrame(()=>toast.classList.add("is-visible"));
     clearTimeout(hideTimer);
@@ -1818,13 +1809,9 @@ window.__kasuhaNetWebMCPReady = (async function registerKasuhaNetWebMCP() {
       toast.classList.remove("is-visible");
       setTimeout(()=>{toast.hidden=true;},reduced?0:380);
     },6500);
-    clearTimeout(refreshTimer);
-    refreshTimer=setTimeout(async()=>{
-      await loadPurchases();
-      showPurchase();
-    },8000+Math.floor(Math.random()*10000));
+    setTimeout(showOffer,8000+Math.floor(Math.random()*10000));
   }
-  loadPurchases().then(()=>{if(purchases.length)setTimeout(showPurchase,3000);});
+  setTimeout(showOffer,3000);
 })();
 </script>
 </body>
