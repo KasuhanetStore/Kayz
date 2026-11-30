@@ -8,7 +8,7 @@ function getCheckoutPackageAmount(packageId) {
   const item = PACKAGES[packageId];
   if (!item) return 0;
   return packageId === "landing-page" || packageId === "premium-standard"
-    ? Math.round(item.amount * 0.7)
+    ? Math.round(item.amount * 0.5)
     : item.amount;
 }
 const WORKSHOP_SERVICES = {
@@ -95,7 +95,7 @@ export async function onRequestPost({request,env}){
   if(!isWorkshop && !selectedPackages.length) return json({error:"Please select a valid package or workshop service."},400);
   const hasSeasonalDiscount=!isWorkshop && rawPackageIds.some(id=>id==="landing-page" || id==="premium-standard");
   const amount=isWorkshop?services.reduce((n,x)=>n+x.amount,0):rawPackageIds.reduce((n,id)=>n+getCheckoutPackageAmount(id),0);
-  const packageName=(isWorkshop?services.map(x=>x.name).join(", "):selectedPackages.map(x=>x.name).join(" + "))+(hasSeasonalDiscount?" (Seasonal Sale 30% OFF)":"");
+  const packageName=(isWorkshop?services.map(x=>x.name).join(", "):selectedPackages.map(x=>x.name).join(" + "))+(hasSeasonalDiscount?" (KasuhaNET Mega Sale 50% OFF)":"");
   const name=typeof input.name==="string"?input.name.trim():"";
   const email=typeof input.email==="string"?input.email.trim():"";
   const phone=typeof input.phone==="string"?input.phone.trim():"";
