@@ -295,6 +295,11 @@ main .grid .card .package-price { align-items:center !important; }
 @keyframes knCheckoutGlow{0%{box-shadow:0 0 0 1px rgba(0,240,255,.08),0 18px 55px rgba(0,0,0,.5),0 0 20px rgba(0,210,255,.12)}100%{box-shadow:0 0 0 1px rgba(0,240,255,.2),0 18px 55px rgba(0,0,0,.5),0 0 38px rgba(0,210,255,.24),0 0 58px rgba(79,49,232,.12)}}
 @keyframes knParticleAura{from{opacity:.55;filter:hue-rotate(0deg)}to{opacity:1;filter:hue-rotate(24deg)}}
 @media(prefers-reduced-motion:reduce){.kn-payment-modal::before,.kn-payment-modal .kn-payment-panel,.kn-payment-modal.kn-particle-active .kn-payment-panel{animation:none!important}.kn-checkout-particle-canvas{display:none!important}}
+
+/* Lightweight checkout: remove animated background and particle effects */
+.kn-payment-modal::before{content:none!important;animation:none!important}
+.kn-payment-modal .kn-payment-panel{animation:none!important;filter:none!important}
+.kn-checkout-particle-canvas{display:none!important}
 </style>
 
   <link rel="stylesheet" href="/css/featured-reads.css">
@@ -651,14 +656,7 @@ main .grid .card .package-price { align-items:center !important; }
     particleContext.fillStyle=flow;particleContext.fillRect(0,flowY,checkoutParticleWidth,35);
     checkoutParticleFrame=requestAnimationFrame(drawCheckoutParticles);
   }
-  function startCheckoutParticles(){
-    checkoutModal.classList.add("kn-particle-active");
-    if(reduceCheckoutMotion||checkoutParticleRunning)return;
-    resizeCheckoutParticles();checkoutParticleRunning=true;checkoutParticleFrame=requestAnimationFrame(drawCheckoutParticles);
-  }
-  function stopCheckoutParticles(){
-    checkoutParticleRunning=false;cancelAnimationFrame(checkoutParticleFrame);checkoutModal.classList.remove("kn-particle-active");
-  }
+  function startCheckoutParticles(){} function stopCheckoutParticles(){}
   window.addEventListener("resize",()=>{if(checkoutParticleRunning)resizeCheckoutParticles();},{passive:true});
 
   function openCheckout(packageId) {
