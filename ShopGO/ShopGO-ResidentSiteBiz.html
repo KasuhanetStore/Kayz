@@ -454,7 +454,9 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
    const source=(card.dataset.shopgoCategory||'')+' '+(card.dataset.shopgoName||card.innerText||'');
    card.hidden=!rules[key].test(source);
   });
-  toggle.innerHTML=button.textContent+' <span aria-hidden="true">▾</span>';
+  const en=document.querySelector('[data-shopgo-lang="en"]')?.classList.contains('active');
+  const labels={mainan:en?'TOYS':'MAINAN',baju:en?'CLOTHING':'BAJU',peralatan:en?'EQUIPMENT':'PERALATAN'};
+  toggle.innerHTML=(en?'Category':'Kategori')+' <span aria-hidden="true">▾</span>';
   toggle.setAttribute('aria-expanded','false');menu.hidden=true;
  });
 })();
@@ -468,6 +470,10 @@ document.querySelectorAll('[data-shopgo-lang]').forEach(function(button){
   const heading=document.getElementById('shopgo-heading'),sub=document.getElementById('shopgo-subheading');
   if(heading)heading.textContent=en?'ShopGO Product Catalog':'Katalog Produk ShopGO';
   if(sub)sub.textContent=en?'Explore available products and view details before making your choice.':'Terokai pilihan produk dan lihat maklumat lanjut sebelum membuat pilihan.';
+  const categoryToggle=document.getElementById('shopgo-category-toggle');
+  if(categoryToggle)categoryToggle.innerHTML=(en?'Category':'Kategori')+' <span aria-hidden="true">▾</span>';
+  const categoryLabels={mainan:en?'TOYS':'MAINAN',baju:en?'CLOTHING':'BAJU',peralatan:en?'EQUIPMENT':'PERALATAN'};
+  document.querySelectorAll('[data-shopgo-category]').forEach(function(b){b.textContent=categoryLabels[b.dataset.shopgoCategory];});
   document.querySelectorAll('.shopgo-preview-trigger').forEach(function(b){b.textContent=en?'SELECT':'PILIH';});
   const done=document.getElementById('shopgo-preview-done');if(done)done.textContent=en?'CLOSE PREVIEW':'TUTUP PREVIEW';
  });
