@@ -396,21 +396,25 @@
                 <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Kad Pokémon">🃏</div>
                 <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Kad & Koleksi</span><h3 class="font-toon text-xl font-bold mt-1">Kad Pokémon</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 36 unit</p></div>
                 <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 1.00</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
+                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="0">LIHAT PRODUK</button>
             </article>
             <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
                 <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Goggles renang">🥽</div>
                 <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Aktiviti & Sukan</span><h3 class="font-toon text-xl font-bold mt-1">Goggles Renang</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 6 unit</p></div>
                 <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 4.50</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
+                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="1">LIHAT PRODUK</button>
             </article>
             <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
                 <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Telefon mainan">📱</div>
                 <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Mainan Kanak-kanak</span><h3 class="font-toon text-xl font-bold mt-1">Telefon Mainan</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 6 unit</p></div>
                 <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 3.90</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
+                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="2">LIHAT PRODUK</button>
             </article>
             <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
                 <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Belon hari jadi">🎈</div>
                 <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Parti & Sambutan</span><h3 class="font-toon text-xl font-bold mt-1">Belon Hari Jadi</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 6 unit</p></div>
                 <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 4.90</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
+                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="3">LIHAT PRODUK</button>
             </article>
         </div>
     </section>
@@ -481,7 +485,7 @@
 (async function loadShopGOCatalog(){
  const grid=document.getElementById('shopgo-product-grid');if(!grid)return;
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const items=[];
+ const items=[{name:'Kad Pokémon',category:'Kad & Koleksi',description:'Pembelian borong pembekal: MOQ 36 unit',sale_price:1.00,sku:'',image_url:''},{name:'Goggles Renang',category:'Aktiviti & Sukan',description:'Pembelian borong pembekal: MOQ 6 unit',sale_price:4.50,sku:'',image_url:''},{name:'Telefon Mainan',category:'Mainan Kanak-kanak',description:'Pembelian borong pembekal: MOQ 6 unit',sale_price:3.90,sku:'',image_url:''},{name:'Belon Hari Jadi',category:'Parti & Sambutan',description:'Pembelian borong pembekal: MOQ 6 unit',sale_price:4.90,sku:'',image_url:''}];
  const modal=document.getElementById('shopgo-preview'),photo=document.getElementById('shopgo-preview-image');
  let activeProduct=null,photoIndex=0,photoList=[];
  function openPreview(index){
@@ -500,6 +504,7 @@
  function updatePhoto(){
   const src=photoList[photoIndex];photo.src=src||'';photo.alt=activeProduct?.name||'Imej produk';
   photo.style.display=src?'block':'none';
+  const wrap=photo.parentElement;let emoji=wrap.querySelector('.shopgo-preview-emoji');if(!src){if(!emoji){emoji=document.createElement('div');emoji.className='shopgo-preview-emoji';emoji.style.cssText='font-size:100px;line-height:1';wrap.appendChild(emoji);}emoji.textContent=({ 'Kad Pokémon':'🃏','Goggles Renang':'🥽','Telefon Mainan':'📱','Belon Hari Jadi':'🎈'})[activeProduct?.name]||'🧸';}else if(emoji)emoji.remove();
   document.getElementById('shopgo-preview-count').textContent=photoList.length?(photoIndex+1)+' / '+photoList.length:'Tiada gambar';
   const multi=photoList.length>1;
   document.getElementById('shopgo-preview-prev').style.display=multi?'block':'none';
@@ -517,7 +522,7 @@
   const response=await fetch('/api/shopgo-products',{cache:'no-store'});if(!response.ok)throw new Error('catalog unavailable');
   const data=await response.json(),products=Array.isArray(data.products)?data.products:[];
   if(!products.length)return;
-  items.push(...products);
+  items.splice(0,items.length,...products);
   grid.innerHTML=items.map((p,i)=>{
    const img=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" class="w-full h-52 object-contain bg-white rounded-xl">':'<div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-5xl">🧸</div>';
    return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">LIHAT PRODUK</button></article>';
