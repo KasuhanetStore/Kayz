@@ -162,306 +162,75 @@
         @keyframes shopgoFade{from{opacity:0}to{opacity:1}}@keyframes shopgoPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
         @media(max-width:640px){.shopgo-preview-box{grid-template-columns:1fr;gap:14px;padding:14px;border-radius:20px}.shopgo-preview-image-wrap{min-height:230px}.shopgo-preview-image{max-height:300px}}
     </style>
-</head>
-<body class="antialiased selection:bg-toon-pink selection:text-white">
-<style>
-.kn-template-header{position:sticky;top:0;z-index:100;background:rgba(8,9,13,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.12)}
-.kn-template-header .container{width:min(1120px,calc(100% - 36px));margin:0 auto}
-.kn-template-header .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative}
-.kn-template-header .brand{display:inline-flex;align-items:center;text-decoration:none;line-height:1}
-.kn-template-header .brand-logo{display:block;width:auto;height:auto;max-width:180px;max-height:60px;object-fit:contain;object-position:left center}
-.kn-template-header .nav-links{display:flex;align-items:center;justify-content:flex-end;gap:24px;flex-wrap:nowrap;color:#d8dbe4;font:14px Inter,Arial,Helvetica,sans-serif}
-.kn-template-header .nav-links a{color:inherit;text-decoration:none;transition:color .18s ease,background-color .18s ease,border-color .18s ease}
-.kn-template-header .nav-links a:hover,.kn-template-header .nav-links a[aria-current=page]{color:#ff667d}
-.kn-template-header .nav-lang{display:flex;gap:8px;margin:4px 0}
-.kn-template-header .nav-lang a{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#fff;background:rgba(255,255,255,.03);font-size:12px;font-weight:800}
-.kn-template-header .nav-lang a:hover{border-color:#ff304f}
-.kn-template-header .btn-cyber-animated{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:1px solid rgba(255,113,135,.55);border-radius:10px;color:#fff!important;background:linear-gradient(120deg,#a90025,#ff304f,#ff7a35);font-size:13px;font-weight:900;white-space:nowrap}
-.kn-template-header .menu-toggle{display:none;background:transparent;border:1px solid rgba(255,255,255,.2);color:#f6f7fb;font-size:20px;padding:8px 12px;border-radius:8px;cursor:pointer}
-.kn-template-header .dropdown{position:relative}
-.kn-template-header .dropdown>a{cursor:pointer}
-.kn-template-header .dropdown-content{display:none;position:absolute;top:100%;left:0;min-width:190px;padding:8px;background:#10131c;border:1px solid rgba(255,255,255,.14);border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
-.kn-template-header .dropdown-content.show{display:block}
-.kn-template-header .dropdown-content a{display:block;padding:9px 10px;border-radius:7px;white-space:nowrap}
-.kn-template-header .dropdown-content a:hover{background:rgba(255,48,79,.12)}
-@media(max-width:850px){
- .kn-template-header .nav{min-height:70px;padding:10px 0;gap:12px}
- .kn-template-header .menu-toggle{display:inline-flex;align-items:center;justify-content:center}
- .kn-template-header .nav-links{display:none;position:absolute;top:70px;left:calc((min(1120px,100vw - 36px) - 100vw)/2);width:100vw;box-sizing:border-box;flex-direction:column;align-items:stretch;gap:14px;padding:20px 24px;background:rgba(8,9,13,.98);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 15px 30px rgba(0,0,0,.6)}
- .kn-template-header .nav-links.active{display:flex}
- .kn-template-header .nav-links>a:not(.btn-cyber-animated),.kn-template-header .nav-links>.dropdown{display:block;width:100%;padding:7px 0}
- .kn-template-header .nav-lang{width:100%}
- .kn-template-header .nav-lang a{flex:1}
- .kn-template-header .btn-cyber-animated{width:100%;box-sizing:border-box}
- .kn-template-header .dropdown-content{position:static;width:100%;box-sizing:border-box;margin-top:7px}
-}
-@media(max-width:420px){.kn-template-header .container{width:calc(100% - 28px)}.kn-template-header .brand-logo{max-width:160px;max-height:56px}}
 
-/* Shared KasuhaNET navigation dropdown template */
-.kn-template-header .kn-nav-dropdown{position:relative;display:inline-flex;align-items:center;color:inherit;font:inherit;z-index:30}
-.kn-template-header .kn-nav-dropdown>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:inherit;font:inherit;font-weight:inherit;white-space:nowrap}
-.kn-template-header .kn-nav-dropdown>summary::-webkit-details-marker{display:none}
-.kn-template-header .kn-nav-dropdown>summary:after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
-.kn-template-header .kn-nav-dropdown[open]>summary:after{transform:rotate(225deg) translate(-1px,-1px)}
-.kn-template-header .kn-nav-dropdown .kn-nav-menu{position:absolute;top:calc(100% + 12px);left:0;min-width:190px;padding:8px;display:grid;gap:3px;background:#0b1422;border:1px solid rgba(90,220,245,.35);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.4);z-index:1000}
-.kn-template-header .kn-nav-dropdown .kn-nav-menu a{display:block;padding:10px 12px;color:#d9e9f4;text-decoration:none;font-size:13px;line-height:1.35;border-radius:7px;white-space:nowrap}
-.kn-template-header .kn-nav-dropdown .kn-nav-menu a:hover,.kn-template-header .kn-nav-dropdown .kn-nav-menu a:focus{background:rgba(0,190,220,.14);color:#65eaff}
-.kn-template-header .kn-nav-dropdown[open] .kn-nav-menu{animation:knNavDropIn .14s ease-out}
-@keyframes knNavDropIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:850px){
- .kn-template-header .kn-nav-dropdown{width:100%;display:block}
- .kn-template-header .kn-nav-dropdown>summary{padding:8px 0}
- .kn-template-header .kn-nav-dropdown .kn-nav-menu{position:static;min-width:0;width:100%;box-sizing:border-box;margin:4px 0 8px 10px;box-shadow:none;background:rgba(8,18,31,.96)}
- .kn-template-header .kn-nav-dropdown .kn-nav-menu a{display:block!important;width:100%;white-space:normal}
-}
+<style id="shopgo-clean-layout">
+  body.shopgo-clean{margin:0;background:#f3f4f6;color:#1f2937;font-family:Arial,Helvetica,sans-serif;background-image:none;overflow-x:hidden}
+  .shopgo-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .shopgo-header-inner{max-width:1180px;min-height:68px;padding:10px 20px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .shopgo-brand{display:flex;align-items:center;gap:10px;color:#111827;text-decoration:none;font-size:20px;font-weight:800}
+  .shopgo-brand img{width:auto;height:38px;max-width:150px;object-fit:contain}
+  .shopgo-brand span{border-left:1px solid #e5e7eb;padding-left:10px}
+  .shopgo-language{display:flex;gap:4px;padding:4px;border:1px solid #e5e7eb;border-radius:10px;background:#f3f4f6}
+  .shopgo-language button{border:0;border-radius:7px;padding:7px 13px;background:transparent;color:#4b5563;font-size:12px;font-weight:700;cursor:pointer}
+  .shopgo-language button.active{background:#2563eb;color:#fff;box-shadow:0 1px 3px #0002}
+  .shopgo-main{max-width:1180px;margin:0 auto;padding:38px 20px 56px}
+  .shopgo-main>h1{margin:0 0 10px;text-align:center;font:700 clamp(25px,4vw,34px)/1.2 Arial,sans-serif;color:#111827}
+  .shopgo-main>p{max-width:680px;margin:0 auto 30px;text-align:center;color:#6b7280;font-size:15px;line-height:1.6}
+  .shopgo-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+  .shopgo-card,.toon-card{min-width:0;background:#fff;border:1px solid #e5e7eb!important;border-radius:15px!important;padding:14px!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important;display:flex;flex-direction:column;gap:12px;transition:box-shadow .2s,transform .2s}
+  .shopgo-card:hover,.toon-card:hover{transform:translateY(-3px)!important;box-shadow:0 9px 22px rgba(15,23,42,.1)!important}
+  .shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{width:100%;height:205px;object-fit:contain;background:#f9fafb;border-radius:10px;display:grid;place-items:center}
+  .shopgo-card-placeholder{font-size:64px}
+  .shopgo-card-info{flex:1}
+  .shopgo-card-info h2,.toon-card h3{margin:0;color:#111827;font:700 18px/1.35 Arial,sans-serif}
+  .shopgo-card-info p,.toon-card p{margin:6px 0;color:#6b7280;font-size:13px;line-height:1.5}
+  .shopgo-card-info strong,.toon-card strong{display:block;margin-top:10px;color:#111827;font-size:20px;font-weight:800}
+  .shopgo-preview-trigger{width:100%;padding:11px 14px;border:0!important;border-radius:9px!important;background:#2563eb!important;color:#fff!important;font:700 14px Arial,sans-serif!important;box-shadow:none!important;cursor:pointer}
+  .shopgo-preview-trigger:hover{background:#1d4ed8!important}
+  .shopgo-footer{padding:22px 16px;text-align:center;border-top:1px solid #e5e7eb;background:#fff;color:#9ca3af;font-size:12px}
+  .shopgo-preview-overlay{padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+  .shopgo-preview-box{width:min(850px,100%);max-height:92vh;overflow:auto;background:#fff;border:0;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:18px;gap:20px}
+  .shopgo-preview-image-wrap{min-height:280px;background:#f9fafb;border:0;border-radius:12px}
+  .shopgo-preview-nav{border:0;background:rgba(17,24,39,.65);color:#fff;width:38px;height:38px}
+  .shopgo-preview-close{border:0;background:#fff;color:#374151;box-shadow:0 2px 8px #0002}
+  .shopgo-preview-action{border:0;border-radius:10px;background:#2563eb;color:#fff;font:700 15px Arial,sans-serif;box-shadow:none}
+  @media(max-width:900px){.shopgo-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.shopgo-header-inner{min-height:60px;padding:9px 14px}.shopgo-brand{font-size:17px}.shopgo-brand img{height:32px;max-width:125px}.shopgo-main{padding:28px 14px 42px}.shopgo-product-grid{grid-template-columns:repeat(1,minmax(0,1fr));gap:15px}.shopgo-card-placeholder,.shopgo-card img,.toon-card img,.toon-card>div:first-child{height:220px}.shopgo-preview-box{grid-template-columns:1fr;padding:13px}.shopgo-preview-image-wrap{min-height:220px}}
 </style>
-<header class="kn-template-header">
- <div class="container nav">
-  <a class="brand"   aria-label="Laman Rasmi KasuhaNET" href="/MS/"><img src="/img/logo3.png" class="brand-logo" alt="KasuhaNET.STORE"></a>
-  <nav class="nav-links" id="knShopGoTemplateNavMS" aria-label="Navigasi Utama">
-   <div class="dropdown">
-    <a href="#" onclick="event.preventDefault();this.nextElementSibling.classList.toggle('show')" aria-haspopup="true">Luar Negara <i class="fa-solid fa-chevron-down" aria-hidden="true" style="font-size:10px;margin-left:3px;color:#ff7187"></i></a>
-    <div class="dropdown-content"><a href="/Timor-Leste-SupportDevelopement.html"><i class="fa-solid fa-globe" style="margin-right:8px;color:#e600a4"></i>TIMOR LESTE (Asia)</a></div>
-   </div>
-   <a href="/MS/">LAMAN UTAMA</a>
-   <a href="/About-Us/MS/">TENTANG KAMI</a>
-   
-   
-   
-   <a href="/Privacy-Policy/MS/">DASAR PRIVASI</a>
-   
-   <details class="kn-nav-dropdown"><summary>SOKONGAN</summary><div class="kn-nav-menu"><a href="/guides/MS/">PANDUAN</a><a href="/MS/artikel/">ARTIKEL</a><a href="/MS/FAQ/">SOALAN LAZIM</a><a href="/Support/MS/">PUSAT SOKONGAN</a></div></details><div class="nav-lang"><a lang="en" href="/">EN</a><a lang="ms" aria-current="page" href="/MS/">BM</a></div>
-   <a class="btn-cyber-animated" href="/MS/Banner-WebSale-MS.html"><span>TEMPAH WEBSITE!</span><i class="fa-solid fa-computer-mouse" aria-hidden="true"></i></a>
-  </nav>
-  <button class="menu-toggle" type="button" aria-label="Buka Navigasi" aria-controls="knShopGoTemplateNavMS" aria-expanded="false" onclick="const n=document.getElementById('knShopGoTemplateNavMS');const s=n.classList.toggle('active');this.setAttribute('aria-expanded',s?'true':'false')"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
- </div>
+
+</head>
+<body class="shopgo-clean">
+<header class="shopgo-header">
+  <div class="shopgo-header-inner">
+    <a class="shopgo-brand" href="/MS/" aria-label="KasuhaNET.STORE">
+      <img src="/img/logo3.png" alt="KasuhaNET.STORE">
+      <span>ShopGO</span>
+    </a>
+    <div class="shopgo-language" aria-label="Pilihan bahasa">
+      <button type="button" class="active" data-shopgo-lang="ms">BM</button>
+      <button type="button" data-shopgo-lang="en">EN</button>
+    </div>
+  </div>
 </header>
-
-    <div class="bg-toon-ink text-white border-b-4 border-toon-ink py-3 px-4">
-        <div class="max-w-7xl mx-auto text-center text-sm sm:text-base font-extrabold">
-            🧸 KEDAI MAINAN & PERMAINAN • PILIHAN PRODUK DARIPADA RANGKAIAN PEMBEKAL BORONG
-        </div>
-    </div>
-
-    <!-- ==================== NAVIGASI UTAMA ==================== -->
-    
-
-    <!-- ==================== SEKSYEN HERO (UTAMA) ==================== -->
-    <section class="pt-8 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div class="max-w-7xl mx-auto">
-            <div class="bg-toon-cyan border-4 border-toon-ink rounded-[2.5rem] shadow-toon-xl p-6 sm:p-10 lg:p-14 relative overflow-hidden">
-                
-                <!-- Dekorasi Latar Belakang Kartun -->
-                <div class="absolute -top-12 -right-12 w-48 h-48 bg-toon-yellow rounded-full border-4 border-toon-ink opacity-80 pointer-events-none"></div>
-                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-toon-pink rounded-full border-4 border-toon-ink opacity-80 pointer-events-none"></div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
-                    
-                    <!-- Kolum Kiri: Teks Jualan -->
-                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                        <div class="inline-flex items-center gap-2 bg-toon-lime border-3 border-toon-ink px-4 py-1.5 rounded-full shadow-toon-sm transform -rotate-2">
-                            <span class="text-lg">⚡</span>
-                            <span class="font-extrabold text-xs sm:text-sm uppercase tracking-wider">KEDAI KHUSUS MAINAN & PERMAINAN</span>
-                        </div>
-
-                        <h1 class="font-toon text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] text-white text-stroke-lg drop-shadow-[4px_4px_0px_#18181B]">
-                            DUNIA <span class="text-toon-yellow">MAINAN</span> UNTUK SEMUA!
-                        </h1>
-
-                        <p class="text-base sm:text-xl font-extrabold text-toon-ink bg-white/90 border-3 border-toon-ink p-4 rounded-2xl shadow-toon-sm max-w-2xl mx-auto lg:mx-0">
-                            Terokai pilihan mainan, permainan kreatif dan barangan koleksi. Kami sedang menyusun katalog bersama sokongan rangkaian pembekal borong supaya pilihan produk dan maklumat jualan lebih tepat.
-                        </p>
-
-                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                            <a href="#koleksi" class="toon-btn w-full sm:w-auto bg-toon-pink text-white font-toon text-xl px-8 py-4 rounded-2xl flex items-center justify-center gap-3">
-                                <span>MULA MEMBELI</span>
-                                <span class="bg-toon-yellow text-toon-ink w-8 h-8 rounded-full border-2 border-toon-ink flex items-center justify-center font-black">➔</span>
-                            </a>
-                            <a href="#promo" class="toon-btn w-full sm:w-auto bg-toon-yellow text-toon-ink font-toon text-xl px-8 py-4 rounded-2xl flex items-center justify-center gap-2">
-                                <span>🧸 LIHAT KATEGORI</span>
-                            </a>
-                        </div>
-
-                    </div>
-
-                    <!-- Kolum Kanan: Ilustrasi Kartun HD Utama (Custom SVG) -->
-                    <div class="lg:col-span-5 flex justify-center relative">
-                        <div class="relative w-full max-w-md">
-                            <!-- Bingkai Ilustrasi Utama -->
-                            <div class="bg-toon-cream border-4 border-toon-ink rounded-[2rem] p-4 shadow-toon-lg transform rotate-2 hover:rotate-0 transition-transform duration-300">
-                                <svg viewBox="0 0 400 400" class="w-full h-auto rounded-2xl bg-toon-purple/20 border-3 border-toon-ink">
-                                    <!-- Sinaran Matahari Latar -->
-                                    <g transform="translate(200,200)" class="animate-spin-slow" style="transform-origin: 200px 200px;">
-                                        <polygon points="0,-240 25,-30 240,0 25,30 0,240 -25,30 -240,0 -25,-30" fill="#FFD60A" opacity="0.45"/>
-                                        <polygon points="-170,-170 20,-20 170,170 -20,20" fill="#FF4D8D" opacity="0.35"/>
-                                        <polygon points="170,-170 20,20 -170,170 -20,-20" fill="#00E5FF" opacity="0.35"/>
-                                    </g>
-
-                                    <!-- Awan Kartun -->
-                                    <path d="M55 95 C45 95 38 87 38 78 C38 70 44 63 52 62 C55 50 66 42 79 42 C94 42 106 53 108 68 C115 69 121 75 121 83 C121 90 115 95 108 95 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="5" stroke-linejoin="round"/>
-                                    <path d="M295 115 C287 115 281 109 281 101 C281 94 286 89 293 88 C295 78 304 71 315 71 C327 71 337 80 339 92 C345 93 350 98 350 105 C350 111 345 115 339 115 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="5" stroke-linejoin="round"/>
-
-                                    <!-- Maskot Utama: Robot Boombox / Konsol Kartun Comel -->
-                                    <!-- Antena -->
-                                    <line x1="200" y1="95" x2="200" y2="55" stroke="#18181B" stroke-width="7" stroke-linecap="round"/>
-                                    <circle cx="200" cy="48" r="14" fill="#FF4D8D" stroke="#18181B" stroke-width="5"/>
-                                    <circle cx="196" cy="44" r="4" fill="#FFFFFF"/>
-
-                                    <!-- Telinga Headphone -->
-                                    <rect x="68" y="155" width="32" height="75" rx="14" fill="#FFD60A" stroke="#18181B" stroke-width="6"/>
-                                    <rect x="300" y="155" width="32" height="75" rx="14" fill="#FFD60A" stroke="#18181B" stroke-width="6"/>
-                                    <path d="M84 155 C84 90 316 90 316 155" fill="none" stroke="#18181B" stroke-width="8" stroke-linecap="round"/>
-
-                                    <!-- Badan / Kepala Utama -->
-                                    <rect x="95" y="95" width="210" height="190" rx="42" fill="#FF4D8D" stroke="#18181B" stroke-width="7"/>
-                                    <!-- Kilauan Highlight Badan -->
-                                    <path d="M125 112 H225" stroke="#FF85B3" stroke-width="7" stroke-linecap="round"/>
-
-                                    <!-- Skrin Muka Kartun -->
-                                    <rect x="118" y="122" width="164" height="105" rx="24" fill="#18181B"/>
-                                    
-                                    <!-- Mata Kartun Bercahaya -->
-                                    <circle cx="162" cy="168" r="20" fill="#00E5FF"/>
-                                    <circle cx="168" cy="162" r="7" fill="#FFFFFF"/>
-                                    <circle cx="238" cy="168" r="20" fill="#00E5FF"/>
-                                    <circle cx="244" cy="162" r="7" fill="#FFFFFF"/>
-
-                                    <!-- Mulut Senyum Kartun -->
-                                    <path d="M180 196 Q200 218 220 196" fill="none" stroke="#A3FF12" stroke-width="6" stroke-linecap="round"/>
-                                    
-                                    <!-- Pipi Merah -->
-                                    <ellipse cx="140" cy="192" rx="10" ry="6" fill="#FF4D8D"/>
-                                    <ellipse cx="260" cy="192" rx="10" ry="6" fill="#FF4D8D"/>
-
-                                    <!-- Butang Kawalan Bawah -->
-                                    <circle cx="145" cy="255" r="14" fill="#A3FF12" stroke="#18181B" stroke-width="5"/>
-                                    <circle cx="185" cy="255" r="14" fill="#FFD60A" stroke="#18181B" stroke-width="5"/>
-                                    <rect x="220" y="245" width="50" height="20" rx="10" fill="#00E5FF" stroke="#18181B" stroke-width="5"/>
-
-                                    <!-- Kaki Kartun -->
-                                    <path d="M145 285 V325 H125 C115 325 115 342 128 342 H172 C182 342 182 325 170 325 V285" fill="#FFD60A" stroke="#18181B" stroke-width="6" stroke-linejoin="round"/>
-                                    <path d="M255 285 V325 H235 C225 325 225 342 238 342 H282 C292 342 292 325 280 325 V285" fill="#FFD60A" stroke="#18181B" stroke-width="6" stroke-linejoin="round"/>
-
-                                    <!-- Bintang Berkilau -->
-                                    <path d="M55 250 L62 265 L77 272 L62 279 L55 294 L48 279 L33 272 L48 265 Z" fill="#FFD60A" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
-                                    <path d="M350 245 L355 256 L366 261 L355 266 L350 277 L345 266 L334 261 L345 256 Z" fill="#A3FF12" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="bg-toon-yellow border-y-4 border-toon-ink py-3.5 overflow-hidden select-none my-4 shadow-toon">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 font-toon text-lg sm:text-xl font-bold uppercase tracking-wide text-toon-ink text-center">
-            <span>🧸 MAINAN KANAK-KANAK</span>
-            <span>🎲 PERMAINAN KREATIF</span>
-            <span>🤖 FIGUR & KOLEKSI</span>
-            <span>🚗 MAINAN KENDALIAN JAUH</span>
-        </div>
-    </div>
-
-    <!-- ==================== KATALOG MAINAN ==================== -->
-    <section id="koleksi" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto mb-10 space-y-4">
-            <span class="bg-toon-pink text-white font-extrabold text-xs sm:text-sm uppercase px-4 py-1.5 rounded-full border-3 border-toon-ink shadow-toon-sm inline-block">
-                🧸 KATALOG KEDAI
-            </span>
-            <h2 class="font-toon text-4xl sm:text-5xl lg:text-6xl font-bold text-toon-ink">
-                PILIHAN <span class="bg-toon-lime px-3 py-0.5 rounded-2xl border-3 border-toon-ink inline-block transform rotate-1">MAINAN</span>
-            </h2>
-            <p class="font-bold text-gray-700 text-base sm:text-lg">
-                Empat pilihan awal kini disenaraikan. Harga paparan ialah harga jual cadangan; gambar produk sebenar dan status stok akan dikemas kini selepas pengesahan pembekal.
-            </p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-            <div class="bg-toon-yellow border-4 border-toon-ink rounded-3xl p-5 text-center shadow-toon">
-                <div class="text-4xl mb-2">🧸</div><h3 class="font-toon text-xl font-bold">Mainan Kanak-kanak</h3>
-            </div>
-            <div class="bg-toon-cyan border-4 border-toon-ink rounded-3xl p-5 text-center shadow-toon">
-                <div class="text-4xl mb-2">🎲</div><h3 class="font-toon text-xl font-bold">Permainan Kreatif</h3>
-            </div>
-            <div class="bg-toon-pink border-4 border-toon-ink rounded-3xl p-5 text-center shadow-toon">
-                <div class="text-4xl mb-2">🤖</div><h3 class="font-toon text-xl font-bold">Figur & Koleksi</h3>
-            </div>
-            <div class="bg-toon-lime border-4 border-toon-ink rounded-3xl p-5 text-center shadow-toon">
-                <div class="text-4xl mb-2">🚗</div><h3 class="font-toon text-xl font-bold">Mainan Kawalan Jauh</h3>
-            </div>
-        </div>
-        <div id="shopgo-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
-                <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Kad Pokémon">🃏</div>
-                <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Kad & Koleksi</span><h3 class="font-toon text-xl font-bold mt-1">Kad Pokémon</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 36 unit</p></div>
-                <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 1.00</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
-                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="0">LIHAT PRODUK</button>
-            </article>
-            <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
-                <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Goggles renang">🥽</div>
-                <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Aktiviti & Sukan</span><h3 class="font-toon text-xl font-bold mt-1">Goggles Renang</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 6 unit</p></div>
-                <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 4.50</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
-                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="1">LIHAT PRODUK</button>
-            </article>
-            <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
-                <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Telefon mainan">📱</div>
-                <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Mainan Kanak-kanak</span><h3 class="font-toon text-xl font-bold mt-1">Telefon Mainan</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 6 unit</p></div>
-                <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 3.90</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
-                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="2">LIHAT PRODUK</button>
-            </article>
-            <article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">
-                <div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-7xl" aria-label="Belon hari jadi">🎈</div>
-                <div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">Parti & Sambutan</span><h3 class="font-toon text-xl font-bold mt-1">Belon Hari Jadi</h3><p class="text-xs font-bold text-gray-500 mt-1">Pembelian borong pembekal: MOQ 6 unit</p></div>
-                <div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM 4.90</strong><span class="text-xs font-extrabold text-green-700">Harga jual</span></div>
-                <button type="button" class="shopgo-preview-trigger" data-shopgo-preview="3">LIHAT PRODUK</button>
-            </article>
-        </div>
-    </section>
-
-    <!-- ==================== SOKONGAN PEMBEKAL ==================== -->
-    <section id="sokongan-pembekal" class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="bg-toon-purple border-4 border-toon-ink rounded-[2.5rem] p-8 sm:p-12 shadow-toon-xl text-white text-center">
-            <div class="text-5xl mb-4">🤝</div>
-            <h2 class="font-toon text-3xl sm:text-5xl font-bold text-toon-yellow text-stroke mb-5">SOKONGAN RANGKAIAN PEMBEKAL BORONG</h2>
-            <p class="font-bold text-base sm:text-lg max-w-3xl mx-auto text-white">
-                Operasi kedai ini dibangunkan dengan sokongan pembekal borong bagi membantu penyediaan pilihan produk mainan dan permainan. Fokus kami ialah menyusun katalog, mengurus jualan dan mengembangkan pasaran secara berperingkat.
-            </p>
-            <p class="font-extrabold text-sm sm:text-base text-toon-yellow mt-5">Maklumat produk, harga dan stok akan disahkan sebelum jualan dibuka.</p>
-        </div>
-    </section>
-
-    <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-toon-ink text-white border-t-4 border-toon-ink pt-14 pb-8 px-4 sm:px-6 lg:px-8 mt-12">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b-2 border-gray-800">
-            <div class="md:col-span-2 space-y-4">
-                <div class="font-toon text-3xl font-bold text-toon-yellow">
-                    TOONZ<span class="text-toon-pink">TOYS</span>
-                </div>
-                <p class="text-gray-300 font-bold max-w-md">
-                    Kedai online yang memfokuskan pilihan mainan, permainan kreatif dan barangan koleksi.
-                </p>
-            </div>
-
-            <div>
-                <h4 class="font-toon text-xl font-bold text-toon-cyan mb-4">Pautan Pantas</h4>
-                <ul class="space-y-2 font-bold text-gray-300 text-sm">
-                    <li><a href="#koleksi" class="hover:text-toon-yellow">Semua Koleksi</a></li>
-                    <li><a href="#sokongan-pembekal" class="hover:text-toon-yellow">Sokongan Pembekal</a></li>
-                </ul>
-            </div>
-
-            <div class="border-4 border-toon-ink rounded-2xl bg-white p-5 shadow-toon flex flex-col items-center justify-center text-center">
-                <p class="font-toon text-lg font-bold text-toon-ink mb-3">Katalog mainan sedang disediakan.</p>
-                <span class="text-sm font-bold text-gray-600">Harga jual cadangan dipaparkan. Stok tertakluk kepada pengesahan pembekal.</span>
-            </div>
-        </div>
-        <div class="max-w-7xl mx-auto pt-6 text-center text-xs font-bold text-gray-400">
-            © 2026 TOONZ TOYS. Hak Cipta Terpelihara.
-        </div>
-    </footer>
-
-    <!-- Katalog produk akan diaktifkan selepas data pembekal disahkan. -->
+<main class="shopgo-main">
+  <h1 id="shopgo-heading">Katalog Produk ShopGO</h1>
+  <p id="shopgo-subheading">Terokai pilihan produk dan lihat maklumat lanjut sebelum membuat pilihan.</p>
+  <div id="shopgo-product-grid" class="shopgo-product-grid">
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">🃏</div><div class="shopgo-card-info"><h2>Kad Pokémon</h2><p>Kad & Koleksi</p><strong>RM 1.00</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="0">PILIH</button>
+    </article>
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">🥽</div><div class="shopgo-card-info"><h2>Goggles Renang</h2><p>Aktiviti & Sukan</p><strong>RM 4.50</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="1">PILIH</button>
+    </article>
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">📱</div><div class="shopgo-card-info"><h2>Telefon Mainan</h2><p>Mainan Kanak-kanak</p><strong>RM 3.90</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="2">PILIH</button>
+    </article>
+    <article class="shopgo-card">
+      <div class="shopgo-card-placeholder">🎈</div><div class="shopgo-card-info"><h2>Belon Hari Jadi</h2><p>Parti & Sambutan</p><strong>RM 4.90</strong></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="3">PILIH</button>
+    </article>
+  </div>
+</main>
+<footer class="shopgo-footer">© 2026 KasuhaNET.STORE · ShopGO</footer>
 <div id="shopgo-preview" class="shopgo-preview-overlay" role="dialog" aria-modal="true" aria-labelledby="shopgo-preview-title">
  <div class="shopgo-preview-box">
   <div class="shopgo-preview-image-wrap">
@@ -525,10 +294,25 @@
   items.splice(0,items.length,...products);
   grid.innerHTML=items.map((p,i)=>{
    const img=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" class="w-full h-52 object-contain bg-white rounded-xl">':'<div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-5xl">🧸</div>';
-   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">LIHAT PRODUK</button></article>';
+   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">PILIH</button></article>';
   }).join('');
  }catch(e){console.warn('ShopGO catalogue:',e);}
 })();
 </script>
+
+<script>
+document.querySelectorAll('[data-shopgo-lang]').forEach(function(button){
+ button.addEventListener('click',function(){
+  const en=this.dataset.shopgoLang==='en';
+  document.querySelectorAll('[data-shopgo-lang]').forEach(function(b){b.classList.toggle('active',b===button);});
+  const heading=document.getElementById('shopgo-heading'),sub=document.getElementById('shopgo-subheading');
+  if(heading)heading.textContent=en?'ShopGO Product Catalog':'Katalog Produk ShopGO';
+  if(sub)sub.textContent=en?'Explore available products and view details before making your choice.':'Terokai pilihan produk dan lihat maklumat lanjut sebelum membuat pilihan.';
+  document.querySelectorAll('.shopgo-preview-trigger').forEach(function(b){b.textContent=en?'SELECT':'PILIH';});
+  const done=document.getElementById('shopgo-preview-done');if(done)done.textContent=en?'CLOSE PREVIEW':'TUTUP PREVIEW';
+ });
+});
+</script>
+
 </body>
 </html>
