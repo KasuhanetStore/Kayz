@@ -1,0 +1,6 @@
+# Redirect legacy duplicate homepage URLs to the canonical homepage
+/public/index.html / 301
+/static/ / 301
+/db/index.html / 301
+/temp/index.html / 301
+/manage/index.html / 301
