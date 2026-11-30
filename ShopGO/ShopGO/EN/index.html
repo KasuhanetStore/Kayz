@@ -313,7 +313,7 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
     </nav>
     <div class="shopgo-language" aria-label="Language selection">
       <a href="/ShopGO/ShopGO/EN/index.html" class="active" aria-current="page">EN</a>
-      <a href="/ShopGO/ShopGO/MS/" class="" >BM</a>
+      <a href="/ShopGO/ShopGO/MS/" class="" >MS</a>
     </div>
   </div>
 </header>
@@ -344,7 +344,7 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
     <h2 class="shopgo-neon-title">Kasuha<span>NET.STORE</span></h2>
     <div class="shopgo-typing-box">
      <h3><span class="shopgo-brand-pink">ShopGO</span></h3>
-     <p>www.Kasuhanet.store/ | EN</p><p>www.Kasuhanet.store/MS | Malay</p>
+     <p>www.Kasuhanet.store/ | EN</p><p>www.Kasuhanet.store/MS | Bahasa Melayu</p>
      <p>Email: kasuhazukarnain@kasuhanet.store</p><p>Johor Bahru, Johor. MALAYSIA</p>
     </div>
    </div>
@@ -401,7 +401,7 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
   updatePhoto();modal.classList.add('is-open');document.body.style.overflow='hidden';
  }
  function updatePhoto(){
-  const src=photoList[photoIndex];photo.src=src||'';photo.alt=activeProduct?.name||'Imej produk';
+  const src=photoList[photoIndex];photo.src=src||'';photo.alt=activeProduct?.name||'Product image';
   photo.style.display=src?'block':'none';
   const wrap=photo.parentElement;let emoji=wrap.querySelector('.shopgo-preview-emoji');if(!src){if(!emoji){emoji=document.createElement('div');emoji.className='shopgo-preview-emoji';emoji.style.cssText='font-size:100px;line-height:1';wrap.appendChild(emoji);}emoji.textContent=({ 'Pokémon Cards':'🃏','Swimming Goggles':'🥽','Toy Phone':'📱','Birthday Balloons':'🎈'})[activeProduct?.name]||'🧸';}else if(emoji)emoji.remove();
   document.getElementById('shopgo-preview-count').textContent=photoList.length?(photoIndex+1)+' / '+photoList.length:'No images';
