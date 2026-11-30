@@ -1808,10 +1808,10 @@ window.__kasuhaNetWebMCPReady = (async function registerKasuhaNetWebMCP() {
     requestAnimationFrame(()=>toast.classList.add("is-visible"));
     clearTimeout(hideTimer);
     hideTimer=setTimeout(()=>{toast.classList.remove("is-visible");setTimeout(()=>{toast.hidden=true;},reduced?0:380);},6500);
-    const next=55000+Math.floor(Math.random()*45000);
+    const next=8000+Math.floor(Math.random()*10000);
     setTimeout(showDemo,next);
   }
-  setTimeout(showDemo,12000);
+  setTimeout(showDemo,3000);
 })();
 </script>
 </body>
