@@ -232,6 +232,18 @@ body.shopgo-clean{background-color:#c9cdd3;background-image:radial-gradient(elli
 </style>
 
 
+<style id="shopgo-category-dropdown">
+.shopgo-header-inner{position:relative}
+.shopgo-nav{display:flex;align-items:center;margin-left:auto}
+.shopgo-category-wrap{position:relative}
+.shopgo-category-toggle{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #d1d5db;border-radius:9px;background:#fff;color:#1f2937;font:700 14px Arial,sans-serif;cursor:pointer}
+.shopgo-category-toggle:hover,.shopgo-category-toggle[aria-expanded="true"]{background:#f3f4f6;border-color:#9ca3af}
+.shopgo-category-menu{position:absolute;top:calc(100% + 9px);left:0;z-index:200;min-width:170px;padding:6px;background:#fff;border:1px solid #e5e7eb;border-radius:11px;box-shadow:0 10px 28px rgba(15,23,42,.16)}
+.shopgo-category-menu[hidden]{display:none}
+.shopgo-category-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:#374151;text-align:left;font:800 12px Arial,sans-serif;cursor:pointer}
+.shopgo-category-menu button:hover{background:#eff6ff;color:#1d4ed8}
+@media(max-width:560px){.shopgo-header-inner{flex-wrap:wrap}.shopgo-nav{margin-left:auto}.shopgo-category-toggle{padding:8px 10px;font-size:13px}.shopgo-category-menu{left:auto;right:0}}
+</style>
 <style id="shopgo-footer-shopgo-match">
 .shopgo-brand-col .shopgo-typing-box h3{font:800 20px/1.2 Arial,sans-serif;letter-spacing:normal;text-transform:none;margin:0 0 8px}
 .shopgo-brand-col .shopgo-typing-box h3 .shopgo-brand-pink{color:#111827}
@@ -287,6 +299,16 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
       <img src="/img/logo3.png" alt="KasuhaNET.STORE">
       <span>ShopGO</span>
     </a>
+    <nav class="shopgo-nav" aria-label="Navigasi kategori">
+      <div class="shopgo-category-wrap">
+        <button type="button" class="shopgo-category-toggle" id="shopgo-category-toggle" aria-expanded="false" aria-controls="shopgo-category-menu">Kategori <span aria-hidden="true">▾</span></button>
+        <div class="shopgo-category-menu" id="shopgo-category-menu" hidden>
+          <button type="button" data-shopgo-category="mainan">MAINAN</button>
+          <button type="button" data-shopgo-category="baju">BAJU</button>
+          <button type="button" data-shopgo-category="peralatan">PERALATAN</button>
+        </div>
+      </div>
+    </nav>
     <div class="shopgo-language" aria-label="Pilihan bahasa">
       <button type="button" class="active" data-shopgo-lang="ms">BM</button>
       <button type="button" data-shopgo-lang="en">EN</button>
@@ -400,9 +422,41 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
   items.splice(0,items.length,...products);
   grid.innerHTML=items.map((p,i)=>{
    const img=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" class="w-full h-52 object-contain bg-white rounded-xl">':'<div class="w-full h-52 grid place-items-center bg-toon-cream rounded-xl text-5xl">🧸</div>';
-   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">PILIH</button></article>';
+   return '<article class="toon-card bg-white rounded-3xl p-4 flex flex-col gap-3" data-shopgo-category="'+safe(p.category)+'" data-shopgo-name="'+safe(p.name)+'">'+img+'<div class="flex-1"><span class="text-xs font-extrabold uppercase text-gray-500">'+safe(p.category)+'</span><h3 class="font-toon text-xl font-bold mt-1">'+safe(p.name)+'</h3><p class="text-xs font-bold text-gray-500 mt-1">SKU: '+safe(p.sku)+'</p></div><div class="flex items-center justify-between gap-2"><strong class="font-toon text-2xl">RM '+Number(p.sale_price||0).toFixed(2)+'</strong><span class="text-xs font-extrabold text-green-700">Stok: '+Number(p.stock||0)+'</span></div><button type="button" class="shopgo-preview-trigger" data-shopgo-preview="'+i+'">PILIH</button></article>';
   }).join('');
  }catch(e){console.warn('ShopGO catalogue:',e);}
+})();
+</script>
+
+<script>
+(function(){
+ const toggle=document.getElementById('shopgo-category-toggle');
+ const menu=document.getElementById('shopgo-category-menu');
+ const grid=document.getElementById('shopgo-product-grid');
+ if(!toggle||!menu||!grid)return;
+ toggle.addEventListener('click',function(){
+  const open=toggle.getAttribute('aria-expanded')!=='true';
+  toggle.setAttribute('aria-expanded',String(open));menu.hidden=!open;
+ });
+ document.addEventListener('click',function(e){
+  if(!e.target.closest('.shopgo-category-wrap')){toggle.setAttribute('aria-expanded','false');menu.hidden=true;}
+ });
+ menu.addEventListener('click',function(e){
+  const button=e.target.closest('[data-shopgo-category]');
+  if(!button)return;
+  const key=button.dataset.shopgoCategory;
+  const rules={
+   mainan:/mainan|toy|kad|koleksi|permainan/i,
+   baju:/baju|pakaian|apparel|clothing|fashion/i,
+   peralatan:/peralatan|aktiviti|sukan|goggles|equipment/i
+  };
+  grid.querySelectorAll('article').forEach(function(card){
+   const source=(card.dataset.shopgoCategory||'')+' '+(card.dataset.shopgoName||card.innerText||'');
+   card.hidden=!rules[key].test(source);
+  });
+  toggle.innerHTML=button.textContent+' <span aria-hidden="true">▾</span>';
+  toggle.setAttribute('aria-expanded','false');menu.hidden=true;
+ });
 })();
 </script>
 
