@@ -49,7 +49,7 @@ async function send(env, chatId, text, keyboard, messageId) {
 }
 
 function isInboxAgent(env, chatId) {
-  const allowed=[env.TELEGRAM_ADMIN_CHAT_ID,...String(env.TELEGRAM_AGENT_CHAT_IDS||"").split(",")].filter(Boolean).map(String);
+  const allowed=[env.TELEGRAM_ADMIN_CHAT_ID,...String(env.TELEGRAM_AGENT_CHAT_IDS||"").split(",").map(value=>value.trim())].filter(Boolean).map(String);
   return allowed.includes(String(chatId));
 }
 async function ensureInboxTables(db) {
@@ -90,7 +90,7 @@ async function handleInboxAdminMessage(env, adminChatId, input) {
   }
   const chat=await env.DB.prepare("SELECT status,handoff_state,claimed_by FROM inbox_chats WHERE chat_id=?")
     .bind(session.target_chat_id).first();
-  if(!chat || chat.status!=="open" || (chat.handoff_state==="CHATTING" && String(chat.claimed_by)!==String(adminChatId))) {
+  if(!chat || chat.status!=="open" || (chat.handoff_state==="IN_QUEUE") || (chat.handoff_state==="CHATTING" && String(chat.claimed_by)!==String(adminChatId))) {
     await env.DB.prepare("DELETE FROM inbox_admin_sessions WHERE admin_chat_id=?").bind(String(adminChatId)).run();
     await send(env,adminChatId,"This customer chat is unavailable or closed. No reply was sent.");
     return true;
@@ -608,7 +608,7 @@ export async function onRequestPost({ request, env }) {
           } else {
             await ensureInboxTables(env.DB);
             const target=await env.DB.prepare("SELECT status,handoff_state,claimed_by FROM inbox_chats WHERE chat_id=?").bind(targetChatId).first();
-            if(!target || target.status!=="open" || (target.handoff_state==="CHATTING"&&String(target.claimed_by)!==String(chatId))) {
+            if(!target || target.status!=="open" || target.handoff_state==="IN_QUEUE" || (target.handoff_state==="CHATTING"&&String(target.claimed_by)!==String(chatId))) {
               await send(env,chatId,"This customer chat is unavailable or closed.");
             } else {
               await env.DB.prepare(`INSERT INTO inbox_admin_sessions(admin_chat_id,target_chat_id)
