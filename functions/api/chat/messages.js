@@ -255,7 +255,7 @@ export async function onRequestPost({request,env}){
         else if(attachment?.kind==="image"||attachment?.kind==="voice"){
           const parts=attachment.data.split(",",2),mime=parts[0].match(/^data:([^;]+)/)?.[1]||"application/octet-stream";
           const bytes=Uint8Array.from(atob(parts[1]),c=>c.charCodeAt(0));
-          const formData=new FormData();formData.append("chat_id",notifyChatId);formData.append("reply_markup",JSON.stringify({inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}));
+          const formData=new FormData();formData.append("chat_id",notifyChatId);formData.append("reply_markup",JSON.stringify({inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:handoffState==="IN_QUEUE"?[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}));
           if(attachment.kind==="image"){
             formData.append("photo",new Blob([bytes],{type:mime}),"customer-image.jpg");
             method="sendPhoto";
@@ -273,7 +273,7 @@ export async function onRequestPost({request,env}){
               (capturedLead.phone ? "\nPhone: " + capturedLead.phone.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "") +
               (capturedLead.projectNeed ? "\nRequirement: " + capturedLead.projectNeed.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "")
             : "";
-          body={chat_id:notifyChatId,text:(handoffState==="CHATTING"?"<b>LIVE AGENT MESSAGE</b>":"<b>NEW KASUHANET INBOX MESSAGE</b>")+"\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n"+(handoffState==="CHATTING"?"<b>CATEGORY</b>\\n"+String(handoff?.handoff_category||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"\\n":"")+"\\n<b>CUSTOMER MESSAGE</b>\\n"+safeMessage+leadLines,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};
+          body={chat_id:notifyChatId,text:(handoffState==="CHATTING"?"<b>LIVE AGENT MESSAGE</b>":"<b>NEW KASUHANET INBOX MESSAGE</b>")+"\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n"+(handoffState==="CHATTING"?"<b>CATEGORY</b>\\n"+String(handoff?.handoff_category||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"\\n":"")+"\\n<b>CUSTOMER MESSAGE</b>\\n"+safeMessage+leadLines,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:handoffState==="IN_QUEUE"?[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};
         }
         const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{
           method:"POST",
