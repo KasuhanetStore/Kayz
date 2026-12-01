@@ -210,7 +210,7 @@ async function createStripePayment(env, chatId, session, item, packageId) {
     .bind(result.id,orderId).run();
   const lang=await getLanguage(env.DB,chatId);
   await send(env,chatId,
-    "<b>"+tr(lang,"stripeReady")+"</b>\n"+item.name+"\n"+tr(lang,"amount")+" <b>"+money(item.amount)+"</b>\n\n"+tr(lang,"payLink"),
+    "<b>"+tr(lang,"stripeReady")+"</b>\n"+escapeTelegramHtml(item.name)+"\n"+tr(lang,"amount")+" <b>"+money(item.amount)+"</b>\n\n"+tr(lang,"payLink"),
     [[{text:tr(lang,"payNow")+" • "+money(item.amount),url:result.url}],[{text:tr(lang,"home"),callback_data:"menu:home"}]]
   );
 }
@@ -260,7 +260,7 @@ async function createToyyibPayPayment(env, chatId, session, item, packageId) {
   await env.DB.prepare("UPDATE toyyibpay_orders SET bill_code=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(billCode,id).run();
   const lang=await getLanguage(env.DB,chatId);
   await send(env,chatId,
-    "<b>"+tr(lang,"toyyibReady")+"</b>\n"+item.name+"\n"+tr(lang,"amount")+" <b>"+money(item.amount)+"</b>\n\n"+tr(lang,"toyyibInfo"),
+    "<b>"+tr(lang,"toyyibReady")+"</b>\n"+escapeTelegramHtml(item.name)+"\n"+tr(lang,"amount")+" <b>"+money(item.amount)+"</b>\n\n"+tr(lang,"toyyibInfo"),
     [[{text:tr(lang,"payToyyib")+" • "+money(item.amount),url:"https://toyyibpay.com/"+billCode}],[{text:tr(lang,"home"),callback_data:"menu:home"}]]
   );
 }
