@@ -195,7 +195,7 @@ export async function onRequestPost({request,env}){
         const agentRecipients=[env.TELEGRAM_ADMIN_CHAT_ID,...String(env.TELEGRAM_AGENT_CHAT_IDS||"").split(",").map(value=>value.trim())].filter((value,index,array)=>value&&array.indexOf(value)===index);
         if(env.TELEGRAM_BOT_TOKEN&&agentRecipients.length){
           const page=await env.DB.prepare("SELECT page_path FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
-          const bodyText="<b>LIVE AGENT QUEUE</b>\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n<b>CATEGORY</b>\\n"+category+"\\n<b>PAGE</b>\\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+          const bodyText="<b>LIVE AGENT QUEUE</b>\n\n<b>CHAT ID</b>\n<code>"+chatId+"</code>\n<b>CATEGORY</b>\n"+category+"\n<b>PAGE</b>\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;");
           const results=await Promise.all(agentRecipients.map(async recipient=>{
             try{
               const body={chat_id:recipient,text:bodyText,parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]}};
@@ -283,7 +283,7 @@ export async function onRequestPost({request,env}){
               (capturedLead.phone ? "\nPhone: " + capturedLead.phone.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "") +
               (capturedLead.projectNeed ? "\nRequirement: " + capturedLead.projectNeed.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "")
             : "";
-          body={chat_id:notifyChatId,text:(handoffState==="CHATTING"?"<b>LIVE AGENT MESSAGE</b>":"<b>NEW KASUHANET INBOX MESSAGE</b>")+"\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n"+(handoffState==="CHATTING"?"<b>CATEGORY</b>\\n"+String(handoff?.handoff_category||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"\\n":"")+"\\n<b>CUSTOMER MESSAGE</b>\\n"+safeMessage+leadLines,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:handoffState==="IN_QUEUE"?[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};
+          body={chat_id:notifyChatId,text:(handoffState==="CHATTING"?"<b>LIVE AGENT MESSAGE</b>":"<b>NEW KASUHANET INBOX MESSAGE</b>")+"\n\n<b>CHAT ID</b>\n<code>"+chatId+"</code>\n"+(handoffState==="CHATTING"?"<b>CATEGORY</b>\n"+String(handoff?.handoff_category||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"\n":"")+"\n<b>CUSTOMER MESSAGE</b>\n"+safeMessage+leadLines,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:handoffState==="IN_QUEUE"?[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};
         }
         const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{
           method:"POST",
