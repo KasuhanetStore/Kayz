@@ -3,7 +3,9 @@ import { ensureAILearningTables, getApprovedAIKnowledge, addApprovedAIKnowledge,
 const PACKAGES = {
   "landing-page": { name: "KasuhaNET Landing Page Package", amount: 29900, description: "Website setup and deployment service" },
   "premium-standard": { name: "KasuhaNET Premium Standard", amount: 90000, description: "Premium website setup and deployment service" },
-  "dualstream-pro": { name: "DualStream Pro", amount: 4770, description: "DualStream Pro Linux terminal downloader software" }
+  "dualstream-pro": { name: "DualStream Pro", amount: 4770, description: "Linux terminal video and MP3 downloader" },
+  "termux-linux-full-setup": { name: "Termux Linux Full Setup", amount: 5900, description: "Android Termux Linux setup with Debian or Ubuntu, optional XFCE desktop and development tools. No root required." },
+  "telegram-bot-build": { name: "Telegram Bot Build & Automation", amount: 10000, description: "Custom Telegram bot development with automation, user chat, AI integration and optional online shop features." }
 };
 
 const SERVICES = {
