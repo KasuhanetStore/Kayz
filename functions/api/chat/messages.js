@@ -209,7 +209,7 @@ export async function onRequestPost({request,env}){
       }
       return json({error:"Unsupported live-agent action."},400);
     }
-    const normalisedMessage=message.toLowerCase().replace(/[.!?\\s]+$/g,"").trim();
+    const normalisedMessage=message.toLowerCase().replace(/[.!?\s]+$/g,"").trim();
     if(normalisedMessage==="live agent"||normalisedMessage==="human agent"||normalisedMessage==="chat with agent"){
       const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
       const hour=Number(parts.find(part=>part.type==="hour")?.value||0);
