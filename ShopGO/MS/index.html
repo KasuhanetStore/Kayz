@@ -316,16 +316,31 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
 <script>document.getElementById("shopgo-footer-year").textContent=new Date().getFullYear();</script>
 
 <style id="shopgo-electric-blue-borders">
-/* Electric-blue border applies only to sale/product cards */
+/* Bold blinking electric-blue border applies only to sale/product cards */
 body.shopgo-clean .shopgo-product-grid > .shopgo-card,
 body.shopgo-clean .shopgo-product-grid > .toon-card{
- border:2px solid #168bff!important;
- box-shadow:0 0 6px rgba(22,139,255,.7),0 0 13px rgba(22,139,255,.38),inset 0 0 4px rgba(53,200,255,.18)!important;
+ border:3px solid #168bff!important;
+ animation:shopgoSaleBorderBlink 1.25s ease-in-out infinite!important;
 }
 body.shopgo-clean .shopgo-product-grid > .shopgo-card:hover,
 body.shopgo-clean .shopgo-product-grid > .toon-card:hover{
  border-color:#35c8ff!important;
- box-shadow:0 0 8px rgba(53,200,255,.95),0 0 18px rgba(22,139,255,.75),0 0 28px rgba(22,139,255,.4)!important;
+}
+@keyframes shopgoSaleBorderBlink{
+ 0%,100%{
+  border-color:#0878ff;
+  box-shadow:0 0 4px rgba(22,139,255,.45),0 0 9px rgba(22,139,255,.25),inset 0 0 3px rgba(53,200,255,.12);
+ }
+ 50%{
+  border-color:#55dcff;
+  box-shadow:0 0 9px rgba(53,200,255,1),0 0 19px rgba(22,139,255,.9),0 0 30px rgba(22,139,255,.55),inset 0 0 7px rgba(53,200,255,.3);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body.shopgo-clean .shopgo-product-grid > .shopgo-card,
+ body.shopgo-clean .shopgo-product-grid > .toon-card{
+  animation:none!important;
+ }
 }
 </style>
 </head>
