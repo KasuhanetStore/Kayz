@@ -314,6 +314,82 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
 .shopgo-broadcast img{width:560px;max-width:88vw}
 </style>
 <script>document.getElementById("shopgo-footer-year").textContent=new Date().getFullYear();</script>
+
+<style id="shopgo-electric-blue-borders">
+:root{
+ --shopgo-blue:#168bff;
+ --shopgo-blue-bright:#35c8ff;
+ --shopgo-blue-glow:rgba(22,139,255,.78);
+}
+body.shopgo-clean *{
+ border-color:var(--shopgo-blue)!important;
+}
+body.shopgo-clean .shopgo-header,
+body.shopgo-clean .shopgo-category-toggle,
+body.shopgo-clean .shopgo-category-menu,
+body.shopgo-clean .shopgo-language,
+body.shopgo-clean .shopgo-language a,
+body.shopgo-clean .shopgo-card,
+body.shopgo-clean .toon-card,
+body.shopgo-clean .shopgo-preview-box,
+body.shopgo-clean .shopgo-preview-image-wrap,
+body.shopgo-clean .shopgo-preview-trigger,
+body.shopgo-clean .shopgo-preview-action,
+body.shopgo-clean .shopgo-preview-nav,
+body.shopgo-clean .shopgo-preview-close,
+body.shopgo-clean .shopgo-broadcast img,
+body.shopgo-clean .shopgo-official-footer,
+body.shopgo-clean .shopgo-footer-bottom{
+ border:2px solid var(--shopgo-blue)!important;
+ box-shadow:
+  0 0 5px rgba(22,139,255,.65),
+  0 0 11px rgba(22,139,255,.38),
+  inset 0 0 4px rgba(53,200,255,.18)!important;
+}
+body.shopgo-clean .shopgo-card:hover,
+body.shopgo-clean .toon-card:hover,
+body.shopgo-clean .shopgo-category-toggle:hover,
+body.shopgo-clean .shopgo-preview-trigger:hover,
+body.shopgo-clean .shopgo-preview-action:hover{
+ border-color:var(--shopgo-blue-bright)!important;
+ box-shadow:
+  0 0 7px rgba(53,200,255,.95),
+  0 0 16px rgba(22,139,255,.8),
+  0 0 28px rgba(22,139,255,.48)!important;
+}
+body.shopgo-clean .shopgo-language a.active,
+body.shopgo-clean .shopgo-preview-trigger,
+body.shopgo-clean .shopgo-preview-action{
+ border-color:var(--shopgo-blue-bright)!important;
+}
+body.shopgo-clean .shopgo-footer-col h4{
+ border-bottom:2px solid var(--shopgo-blue)!important;
+ padding-bottom:6px;
+ text-shadow:0 0 8px rgba(22,139,255,.35);
+}
+body.shopgo-clean .shopgo-social-icons a{
+ border:2px solid var(--shopgo-blue)!important;
+ box-shadow:0 0 7px rgba(22,139,255,.55),inset 0 0 5px rgba(53,200,255,.2)!important;
+}
+@keyframes shopgoBlueBorderPulse{
+ 0%,100%{box-shadow:0 0 5px rgba(22,139,255,.55),0 0 10px rgba(22,139,255,.3),inset 0 0 4px rgba(53,200,255,.15)}
+ 50%{box-shadow:0 0 8px rgba(53,200,255,.95),0 0 18px rgba(22,139,255,.72),0 0 28px rgba(22,139,255,.38),inset 0 0 7px rgba(53,200,255,.28)}
+}
+body.shopgo-clean .shopgo-header,
+body.shopgo-clean .shopgo-card,
+body.shopgo-clean .toon-card,
+body.shopgo-clean .shopgo-preview-box,
+body.shopgo-clean .shopgo-official-footer{
+ animation:shopgoBlueBorderPulse 2.4s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+ body.shopgo-clean .shopgo-header,
+ body.shopgo-clean .shopgo-card,
+ body.shopgo-clean .toon-card,
+ body.shopgo-clean .shopgo-preview-box,
+ body.shopgo-clean .shopgo-official-footer{animation:none}
+}
+</style>
 </head>
 <body class="shopgo-clean notranslate" translate="no">
 <header class="shopgo-header">
