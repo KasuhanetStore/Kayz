@@ -11,7 +11,8 @@ const PACKAGES = {
     name: "DualStream Pro",
     amount: 4770
   },
-  "termux-linux-full-setup": { name: "Termux Linux Full Setup", amount: 5900 }
+  "termux-linux-full-setup": { name: "Termux Linux Full Setup", amount: 5900 },
+  "telegram-bot-build": { name: "Telegram Bot Build & Automation", amount: 10000 }
 };
 
 const SALE_END_AT = new Date("2026-12-03T05:20:31+08:00").getTime();
@@ -130,8 +131,8 @@ export async function onRequestPost(context) {
   if (input.termsAccepted !== true || input.termsVersion !== "2026-11-25") return json({ error: "Please accept the current Terms & Conditions before payment." }, 400);
 
   const rawPackageIds = Array.isArray(input.packageIds) ? input.packageIds : (input.packageId ? [input.packageId] : []);
-  if (rawPackageIds.length > 2 || new Set(rawPackageIds).size !== rawPackageIds.length) {
-    return json({ error: "Select one or two valid products." }, 400);
+  if (rawPackageIds.length > 3 || new Set(rawPackageIds).size !== rawPackageIds.length) {
+    return json({ error: "Select up to three valid products." }, 400);
   }
   const selectedPackages = rawPackageIds.map(id => PACKAGES[id]);
   if (selectedPackages.some(item => !item)) return json({ error: "One or more selected products are invalid." }, 400);
@@ -214,7 +215,7 @@ export async function onRequestPost(context) {
         : "https://kasuhanet.store/custom-web-workshop-EN.html")
     : primaryPackageId === "termux-linux-full-setup"
       ? (locale === "MS" ? "https://kasuhanet.store/MS/Termux-Linux-Full-Setup-MS.html" : "https://kasuhanet.store/Termux-Linux-Full-Setup-EN.html")
-      : primaryPackageId === "dualstream-pro"
+      : primaryPackageId === "dualstream-pro" || primaryPackageId === "telegram-bot-build"
       ? (locale === "MS" ? "https://kasuhanet.store/MS/Terminal-Option_MS.html" : "https://kasuhanet.store/Terminal-Option_EN.html")
       : (locale === "MS"
           ? "https://kasuhanet.store/MS/Banner-WebSale-MS.html"
@@ -233,7 +234,7 @@ export async function onRequestPost(context) {
     form.set(`line_items[${index}][price_data][currency]`, "myr");
     form.set(`line_items[${index}][price_data][unit_amount]`, String(isWorkshopOrder ? item.amount : getCheckoutPackageAmount(rawPackageIds[index])));
     form.set(`line_items[${index}][price_data][product_data][name]`, item.name);
-    form.set(`line_items[${index}][price_data][product_data][description]`, item === PACKAGES["termux-linux-full-setup"] ? "Termux Linux setup guide and configuration package for Android devices." : item === PACKAGES["dualstream-pro"] ? "DualStream Pro Linux terminal downloader software." : "KasuhaNET one-time setup and deployment service");
+    form.set(`line_items[${index}][price_data][product_data][description]`, item === PACKAGES["termux-linux-full-setup"] ? "Termux Linux setup guide and configuration package for Android devices." : item === PACKAGES["dualstream-pro"] ? "DualStream Pro Linux terminal downloader software." : item === PACKAGES["telegram-bot-build"] ? "Custom Telegram bot development and automation service." : "KasuhaNET one-time setup and deployment service");
   });
   form.set("metadata[order_id]", orderId);
   form.set("metadata[package_id]", isWorkshopOrder ? "custom-workshop" : selectedPackages.map(item => Object.keys(PACKAGES).find(id => PACKAGES[id] === item)).join(","));
