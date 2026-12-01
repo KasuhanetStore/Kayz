@@ -411,7 +411,7 @@ async function handleAILearningAdminCommand(env,chatId,input) {
     if(!signals.length) { await send(env,chatId,'MR.JAY tidak berjaya mengambil RSS semasa. Cuba lagi kemudian. Ini bukan data carian Google atau angka search volume.'); return true; }
     const prompt="Anda MR.JAY (STAFF), penganalisis peluang organik KasuhaNET. Analisis isyarat RSS semasa Malaysia berikut: "+JSON.stringify(signals.slice(0,28))+". Fokus perniagaan KasuhaNET: website untuk peniaga kecil, landing page RM299++, Premium Standard RM900++, custom web workshop. Beri 5 topik kandungan yang boleh menarik carian/klik relevan, 3 idea video pendek, 5 frasa kata kunci sebagai HIPOTESIS untuk disahkan di Google Trends/Search Console, dan pelan tindakan 3 hari. Bezakan tajuk berita/trending daripada bukti search volume. Sertakan sumber URL yang diberi dan tarikh jika ada. Jangan reka statistik, trend volume, atau fakta. Jangan cadang spam atau iklan berbayar.";
     const answer=await callKasuhaAI(env,[{role:'system',content:'Analisis sumber web secara kritikal. Jawab BM. Petik sumber URL hanya daripada data yang dibekalkan dan jangan buat dakwaan melebihi bukti.'},{role:'user',content:prompt}]);
-    await send(env,chatId,'<b>MR.JAY | LIVE MARKET RESEARCH</b>\\n'+escapeTelegramHtml(cleanAIText(answer).slice(0,3900)));
+    await send(env,chatId,'<b>MR.JAY | LIVE MARKET RESEARCH</b>\n'+escapeTelegramHtml(cleanAIText(answer).slice(0,3900)));
     return true;
   }
   if(input==='/growth' || input.startsWith('/growth ')) {
@@ -582,7 +582,7 @@ export async function onRequestPost({ request, env }) {
             }else{
               await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),targetChatId,"A KasuhaNET support agent has joined the conversation.").run();
               await env.DB.prepare("INSERT INTO inbox_admin_sessions(admin_chat_id,target_chat_id) VALUES(?,?) ON CONFLICT(admin_chat_id) DO UPDATE SET target_chat_id=excluded.target_chat_id,updated_at=CURRENT_TIMESTAMP").bind(String(chatId),targetChatId).run();
-              await send(env,chatId,"<b>CASE CLAIMED</b>\\n\\nChat ID: <code>"+targetChatId+"</code>\\nCategory: "+target.handoff_category+"\\n\\nReply to the customer by sending your next Telegram message. Use /cancelreply to pause. Close the case with the button below.",[[{text:"CLOSE CASE",callback_data:"inbox:close:"+targetChatId}]]);
+              await send(env,chatId,"<b>CASE CLAIMED</b>\n\nChat ID: <code>"+targetChatId+"</code>\nCategory: "+target.handoff_category+"\n\nReply to the customer by sending your next Telegram message. Use /cancelreply to pause. Close the case with the button below.",[[{text:"CLOSE CASE",callback_data:"inbox:close:"+targetChatId}]]);
             }
           }
         }
