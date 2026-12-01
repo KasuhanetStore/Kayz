@@ -4,7 +4,7 @@
   let apiPromise=null;
   const states=new WeakMap();
   const style=document.createElement("style");
-  style.textContent=".kn-turnstile-widget{display:flex;justify-content:center;align-items:center;min-height:65px;margin:14px 0;width:100%;overflow:visible}.kn-chat-turnstile{padding:4px 0 8px}";
+  style.textContent=".kn-turnstile-widget{display:flex;justify-content:center;align-items:center;min-height:65px;margin:14px 0;width:100%;overflow:visible}.kn-chat-turnstile{padding:4px 0 8px;opacity:1;transform:translateY(0);transition:opacity .9s ease,transform .9s ease,max-height .9s ease,min-height .9s ease,margin .9s ease,padding .9s ease}#knChatTurnstile.kn-verified{opacity:0;transform:translateY(-8px);max-height:0;min-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}";
   document.head.appendChild(style);
   function loadApi(){
     if(window.turnstile)return Promise.resolve();
@@ -38,7 +38,7 @@
       if(state.id!==undefined)return state.id;
       state.id=window.turnstile.render(container,{
         sitekey:SITE_KEY,theme:"dark",appearance:"always",action,
-        callback(token){state.token=token;container.dataset.token=token;state.waiters.splice(0).forEach(resolve=>resolve(token));},
+        callback(token){state.token=token;container.dataset.token=token;state.waiters.splice(0).forEach(resolve=>resolve(token));if(container.id==="knChatTurnstile")requestAnimationFrame(()=>container.classList.add("kn-verified"));},
         "expired-callback"(){state.token="";delete container.dataset.token;},
         "error-callback"(){state.token="";delete container.dataset.token;state.waiters.splice(0).forEach((_,i)=>{});}
       });
