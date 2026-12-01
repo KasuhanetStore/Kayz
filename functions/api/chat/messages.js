@@ -24,6 +24,9 @@ async function ensureTables(db){
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, telegram_message_id TEXT
   )`).run();
   try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN page_path TEXT").run(); } catch {}
+  for (const column of ["handoff_state TEXT NOT NULL DEFAULT 'IDLE'","handoff_category TEXT","claimed_by TEXT","queued_at TEXT","claimed_at TEXT","closed_at TEXT"]) {
+    try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN " + column).run(); } catch {}
+  }
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_inbox_messages_chat_created ON inbox_messages(chat_id, created_at)").run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS inbox_leads (
     chat_id TEXT PRIMARY KEY,
@@ -148,7 +151,8 @@ export async function onRequestGet({request,env}){
     const after=url.searchParams.get("after")||"";
     const rows=await env.DB.prepare(`SELECT id,sender,message,created_at FROM inbox_messages
       WHERE chat_id=? ORDER BY created_at DESC, rowid DESC LIMIT 100`).bind(chatId).all();
-    return json({messages:(rows.results||[]).reverse()});
+    const state=await env.DB.prepare("SELECT handoff_state,handoff_category,claimed_by FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+    return json({messages:(rows.results||[]).reverse(),handoffState:state?.handoff_state||"IDLE",category:state?.handoff_category||null,isClaimed:Boolean(state?.claimed_by)});
   }catch{return json({error:"Unable to load chat messages."},500);}
 }
 export async function onRequestPost({request,env}){
@@ -162,13 +166,56 @@ export async function onRequestPost({request,env}){
   let attachment=null;
   try{const parsed=JSON.parse(message);if(parsed&&["image","voice","location"].includes(parsed.kind))attachment=parsed;}catch{}
   const maxLength=attachment?1350000:500;
-  if(!message || message.length>maxLength) return json({error:attachment?"Attachment is too large. Please use a smaller file.":"Message must contain 1 to 500 characters."},400);
+  if((!message && !input?.handoffAction) || message.length>maxLength) return json({error:attachment?"Attachment is too large. Please use a smaller file.":"Message must contain 1 to 500 characters."},400);
   if(attachment?.kind==="image" && (typeof attachment.data!=="string" || !/^data:image\/(jpeg|png|webp);base64,/.test(attachment.data))) return json({error:"Invalid image attachment."},400);
   if(attachment?.kind==="voice" && (typeof attachment.data!=="string" || !/^data:audio\/[a-z0-9.+-]+(?:;[^,]+)*;base64,/i.test(attachment.data))) return json({error:"Invalid voice attachment."},400);
   if(attachment?.kind==="location" && (!Number.isFinite(attachment.lat)||!Number.isFinite(attachment.lng)||Math.abs(attachment.lat)>90||Math.abs(attachment.lng)>180)) return json({error:"Invalid location."},400);
   try{
     await ensureTables(env.DB);
     if(!(await authorize(env.DB,chatId,token))) return json({error:"Chat session is invalid or expired."},401);
+    const action=typeof input?.handoffAction==="string"?input.handoffAction:"";
+    if(action){
+      const chat=await env.DB.prepare("SELECT handoff_state FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+      const state=chat?.handoff_state||"IDLE";
+      if(action==="cancel"){
+        const result=await env.DB.prepare("UPDATE inbox_chats SET handoff_state='IDLE',handoff_category=NULL,queued_at=NULL,claimed_by=NULL,claimed_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE chat_id=? AND handoff_state='IN_QUEUE'").bind(chatId).run();
+        if(!(result.meta?.changes>0)) return json({error:"This chat is not currently in the queue."},409);
+        await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"You have left the live-agent queue. You can continue chatting with MR.JAY.").run();
+        return json({handoffState:"IDLE",cancelled:true});
+      }
+      if(action==="join"){
+        const category=typeof input.category==="string"?input.category.trim():"";
+        const categories=["Orders","Payment & Billing","Website Support","Technical Issues","General Enquiry"];
+        if(!categories.includes(category)) return json({error:"Please choose a valid support category."},400);
+        if(state!=="WAITING_CONFIRM") return json({error:"Please request a live agent first."},409);
+        const result=await env.DB.prepare("UPDATE inbox_chats SET handoff_state='IN_QUEUE',handoff_category=?,queued_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE chat_id=? AND handoff_state='WAITING_CONFIRM'").bind(category,chatId).run();
+        if(!(result.meta?.changes>0)) return json({error:"Your live-agent request has already changed."},409);
+        await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"__KN_QUEUE_JOINED__").run();
+        let telegramNotified=false;
+        if(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_ADMIN_CHAT_ID){
+          try{
+            const page=await env.DB.prepare("SELECT page_path FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+            const body={chat_id:env.TELEGRAM_ADMIN_CHAT_ID,text:"<b>LIVE AGENT QUEUE</b>\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n<b>CATEGORY</b>\\n"+category+"\\n<b>PAGE</b>\\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;"),parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]}};
+            const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+            const result=await response.json();telegramNotified=response.ok&&result.ok===true;
+          }catch{}
+        }
+        return json({handoffState:"IN_QUEUE",queued:true,telegramNotified},201);
+      }
+      return json({error:"Unsupported live-agent action."},400);
+    }
+    const normalisedMessage=message.toLowerCase().replace(/[.!?\\s]+$/g,"").trim();
+    if(normalisedMessage==="live agent"||normalisedMessage==="human agent"||normalisedMessage==="chat with agent"){
+      const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+      const hour=Number(parts.find(part=>part.type==="hour")?.value||0);
+      if(hour<7||hour>=23){
+        await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"Live-agent support is available daily from 7:00 AM to 11:00 PM Malaysia time (MYT). Please leave your message here and our team will follow up during operating hours.").run();
+        return json({sent:true,handoffState:"IDLE",outsideHours:true},201);
+      }
+      await env.DB.prepare("UPDATE inbox_chats SET handoff_state='WAITING_CONFIRM',updated_at=CURRENT_TIMESTAMP WHERE chat_id=? AND handoff_state IN ('IDLE','WAITING_CONFIRM')").bind(chatId).run();
+      await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"__KN_HANDOFF_CONFIRM__").run();
+      return json({sent:true,handoffState:"WAITING_CONFIRM"},201);
+    }
     const recent=await env.DB.prepare(`SELECT COUNT(*) AS total FROM inbox_messages
       WHERE chat_id=? AND sender='buyer' AND created_at>=datetime('now','-1 minute')`).bind(chatId).first();
     if((recent?.total||0)>=10) return json({error:"Please wait before sending another message."},429);
@@ -176,11 +223,12 @@ export async function onRequestPost({request,env}){
     await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'buyer',?)").bind(id,chatId,message).run();
     await env.DB.prepare("UPDATE inbox_chats SET updated_at=CURRENT_TIMESTAMP,last_message_at=CURRENT_TIMESTAMP WHERE chat_id=?").bind(chatId).run();
     const capturedLead = attachment ? null : await captureLead(env.DB, chatId, message);
+    const handoff=await env.DB.prepare("SELECT handoff_state,claimed_by,handoff_category FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+    const handoffState=handoff?.handoff_state||"IDLE";
 
-    // Generate an automatic sales/support reply when the Cloudflare AI binding is enabled.
-    // AI failure never blocks delivery of the original customer message to the human inbox.
+    // Human-agent chats bypass AI. Normal conversations retain the existing AI response.
     let aiReplied = false;
-    if (!attachment) {
+    if (!attachment && handoffState==="IDLE") {
       try {
         aiReplied = Boolean(await generateSalesReply(env, env.DB, chatId, message));
       } catch (error) {
@@ -193,15 +241,16 @@ export async function onRequestPost({request,env}){
     // The website message remains saved even
     // if Telegram is temporarily unavailable.
     let telegramNotified=false;
-    if(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_ADMIN_CHAT_ID){
+    const notifyChatId=handoffState==="CHATTING"&&handoff?.claimed_by?handoff.claimed_by:env.TELEGRAM_ADMIN_CHAT_ID;
+    if(env.TELEGRAM_BOT_TOKEN && notifyChatId){
       try{
         const safeMessage=(attachment?(attachment.kind==="image"?"[Customer sent an image]":attachment.kind==="voice"?"[Customer sent a voice message]":"[Customer shared location]"):message).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
         let method="sendMessage", body;
-        if(attachment?.kind==="location"){method="sendLocation";body={chat_id:env.TELEGRAM_ADMIN_CHAT_ID,latitude:attachment.lat,longitude:attachment.lng,reply_markup:{inline_keyboard:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};}
+        if(attachment?.kind==="location"){method="sendLocation";body={chat_id:notifyChatId,latitude:attachment.lat,longitude:attachment.lng,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};}
         else if(attachment?.kind==="image"||attachment?.kind==="voice"){
           const parts=attachment.data.split(",",2),mime=parts[0].match(/^data:([^;]+)/)?.[1]||"application/octet-stream";
           const bytes=Uint8Array.from(atob(parts[1]),c=>c.charCodeAt(0));
-          const formData=new FormData();formData.append("chat_id",env.TELEGRAM_ADMIN_CHAT_ID);formData.append("reply_markup",JSON.stringify({inline_keyboard:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}));
+          const formData=new FormData();formData.append("chat_id",notifyChatId);formData.append("reply_markup",JSON.stringify({inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}));
           if(attachment.kind==="image"){
             formData.append("photo",new Blob([bytes],{type:mime}),"customer-image.jpg");
             method="sendPhoto";
@@ -219,7 +268,7 @@ export async function onRequestPost({request,env}){
               (capturedLead.phone ? "\nPhone: " + capturedLead.phone.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "") +
               (capturedLead.projectNeed ? "\nRequirement: " + capturedLead.projectNeed.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "")
             : "";
-          body={chat_id:env.TELEGRAM_ADMIN_CHAT_ID,text:"<b>NEW KASUHANET INBOX MESSAGE</b>\n\n<b>CHAT ID</b>\n<code>"+chatId+"</code>\n\n<b>CUSTOMER MESSAGE</b>\n"+safeMessage+leadLines,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};
+          body={chat_id:notifyChatId,text:(handoffState==="CHATTING"?"<b>LIVE AGENT MESSAGE</b>":"<b>NEW KASUHANET INBOX MESSAGE</b>")+"\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n"+(handoffState==="CHATTING"?"<b>CATEGORY</b>\\n"+String(handoff?.handoff_category||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"\\n":"")+"\\n<b>CUSTOMER MESSAGE</b>\\n"+safeMessage+leadLines,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};
         }
         const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{
           method:"POST",
