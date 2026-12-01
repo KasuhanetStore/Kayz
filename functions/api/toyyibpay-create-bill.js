@@ -2,7 +2,8 @@ const PACKAGES = {
   "landing-page": { name: "KasuhaNET Landing Page Package", amount: 29900 },
   "premium-standard": { name: "KasuhaNET Premium Standard", amount: 90000 },
   "dualstream-pro": { name: "DualStream Pro", amount: 4770 },
-  "termux-linux-full-setup": { name: "Termux Linux Full Setup", amount: 5900 }
+  "termux-linux-full-setup": { name: "Termux Linux Full Setup", amount: 5900 },
+  "telegram-bot-build": { name: "Telegram Bot Build & Automation", amount: 10000 }
 };
 const SALE_END_AT = new Date("2026-12-03T05:20:31+08:00").getTime();
 function isSaleActive() { return Date.now() < SALE_END_AT; }
@@ -83,7 +84,7 @@ export async function onRequestPost({request,env}){
   if(!input || typeof input!=="object" || Array.isArray(input)) return json({error:"Invalid checkout details."},400);
   if(input.termsAccepted !== true || input.termsVersion !== "2026-11-25") return json({error:"Please accept the current Terms & Conditions before payment."},400);
   const rawPackageIds=Array.isArray(input.packageIds)?input.packageIds:(input.packageId?[input.packageId]:[]);
-  if(rawPackageIds.length>2 || new Set(rawPackageIds).size!==rawPackageIds.length) return json({error:"Select one or two valid products."},400);
+  if(rawPackageIds.length>3 || new Set(rawPackageIds).size!==rawPackageIds.length) return json({error:"Select up to three valid products."},400);
   const selectedPackages=rawPackageIds.map(id=>PACKAGES[id]);
   if(selectedPackages.some(x=>!x)) return json({error:"One or more selected products are invalid."},400);
   const rawIds=input.serviceIds;
@@ -122,7 +123,7 @@ export async function onRequestPost({request,env}){
     ? (locale==="MS"?"https://kasuhanet.store/MS/Bengkel-Custom-WebSite-MS.html":"https://kasuhanet.store/custom-web-workshop-EN.html")
     : primaryPackageId==="termux-linux-full-setup"
       ? (locale==="MS"?"https://kasuhanet.store/MS/Termux-Linux-Full-Setup-MS.html":"https://kasuhanet.store/Termux-Linux-Full-Setup-EN.html")
-      : primaryPackageId==="dualstream-pro"
+      : primaryPackageId==="dualstream-pro" || primaryPackageId==="telegram-bot-build"
       ? (locale==="MS"?"https://kasuhanet.store/MS/Terminal-Option_MS.html":"https://kasuhanet.store/Terminal-Option_EN.html")
       : (locale==="MS"?"https://kasuhanet.store/MS/Banner-WebSale-MS.html":"https://kasuhanet.store/Banner-WebSale-EN.html");
   const billName=("KasuhaNET_"+externalRef).slice(0,30);
