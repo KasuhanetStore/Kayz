@@ -28,14 +28,14 @@
     greeting:"Hai! Selamat datang ke KasuhaNET.",
     intro:"Mesej anda akan dihantar terus kepada pasukan sokongan KasuhaNET.",
     placeholder:"Taip mesej anda...", send:"Hantar",
-    notReady:"Tidak dapat menghantar mesej. Sila cuba semula.",
+    notReady:"Tidak dapat menghantar mesej. Sila cuba semula.", liveConfirm:"Sambungkan anda dengan ejen sokongan?", chatAgent:"Chat dengan ejen", categories:"Pilih kategori sokongan", cancelQueue:"Batal giliran", queued:"Anda berada dalam giliran. Ejen akan menyambung sebentar lagi.", liveHours:"Sokongan ejen: 7:00 pagi hingga 11:00 malam (MYT).",
     close:"Tutup", minimize:"Kecilkan", maximize:"Besarkan", restore:"Pulihkan", menu:"Pilihan", clear:"Kosongkan chat", confirmClear:"Padam semua mesej dalam chat ini?", image:"Gambar", location:"Lokasi", voice:"Suara", recording:"Sedang merakam...", stop:"Henti rakaman", cancel:"Batal"
   } : {
     launcher:"Live Chat Support", title:"Live Chat Support", status:"Customer support",
     greeting:"Hello! Welcome to KasuhaNET.",
     intro:"Your messages will be sent to the KasuhaNET support team.",
     placeholder:"Type your message...", send:"Send",
-    notReady:"Unable to send your message. Please try again.",
+    notReady:"Unable to send your message. Please try again.", liveConfirm:"Would you like to connect with a support agent?", chatAgent:"Chat with agent", categories:"Choose a support category", cancelQueue:"Cancel queue", queued:"You are in the queue. An agent will join shortly.", liveHours:"Live-agent support: 7:00 AM to 11:00 PM (MYT).",
     close:"Close", minimize:"Minimize", maximize:"Maximize", restore:"Restore", menu:"Actions", clear:"Clear chat", confirmClear:"Delete all messages in this chat?", image:"Image", location:"Location", voice:"Voice", recording:"Recording...", stop:"Stop recording", cancel:"Cancel"
   };
 
@@ -83,7 +83,7 @@
     #knInboxPanel .kn-inbox-compose input{min-width:0;flex:1;padding:10px 11px;border:1px solid rgba(255,255,255,.14);border-radius:9px;outline:none;background:#101e2c;color:#fff;font:12px Inter,Arial,sans-serif}
     #knInboxPanel .kn-inbox-compose input:focus{border-color:#00dff5}
     #knInboxPanel .kn-inbox-compose button{padding:0 13px;border:0;border-radius:9px;background:linear-gradient(135deg,#00d9f5,#087da8);color:#03121b;font-size:11px;font-weight:800;cursor:pointer}
-    #knInboxPanel .kn-inbox-note{display:none;margin:0;padding:0 12px 10px;color:#ffc978;background:#0b1420;font-size:10px;line-height:1.4}
+    #knInboxPanel .kn-handoff-card{display:flex;flex-direction:column;gap:8px;min-width:210px;padding:11px;border:1px solid rgba(0,225,255,.24);border-radius:10px;background:#0b1b2a;color:#eaf3ff;font-size:12px}\n    #knInboxPanel .kn-handoff-card button{padding:9px 10px;border:1px solid rgba(0,225,255,.3);border-radius:8px;background:#102d40;color:#dffaff;font:600 11px Inter,Arial,sans-serif;cursor:pointer}\n    #knInboxPanel .kn-handoff-card button:hover{border-color:#00eaff;color:#00eaff}\n    #knInboxPanel .kn-handoff-card .kn-handoff-cancel{border-color:rgba(255,130,130,.35);color:#ffc1c1}\n    #knInboxPanel .kn-inbox-note{display:none;margin:0;padding:0 12px 10px;color:#ffc978;background:#0b1420;font-size:10px;line-height:1.4}
     #knInboxPanel.kn-maximized{inset:16px!important;right:16px!important;bottom:16px!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:15px}
     #knInboxPanel.kn-maximized .kn-inbox-body{padding:24px}
     @media(max-width:600px){
@@ -171,10 +171,61 @@
   let session = null;
   let pollHandle = null;
   const renderedIds = new Set();
+  const handoffStatus=panel.querySelector(".kn-inbox-status");
+  let currentHandoffState="IDLE";
+  function updateHandoffState(data){
+    if(!data)return;
+    currentHandoffState=data.handoffState||currentHandoffState;
+    const labels={
+      IDLE:copy.status,
+      WAITING_CONFIRM:copy.liveConfirm,
+      IN_QUEUE:copy.queued,
+      CHATTING:isMalay?"Sedang berbual dengan ejen":"Connected to a support agent"
+    };
+    handoffStatus.textContent=labels[currentHandoffState]||copy.status;
+    handoffStatus.style.color=currentHandoffState==="CHATTING"?"#66efbd":currentHandoffState==="IN_QUEUE"?"#ffd27a":"#9eafc2";
+  }
+  async function handoffAction(action,category){
+    if(!session)return;
+    try{
+      const response=await fetch("/api/chat/messages",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.sessionToken},body:JSON.stringify({chatId:session.chatId,handoffAction:action,...(category?{category}:{})})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||copy.notReady);
+      updateHandoffState(data);
+      await pollMessages();
+      note.style.display="none";
+    }catch(error){note.textContent=error.message||copy.notReady;note.style.display="block";}
+  }
+  function renderHandoffCard(item,kind){
+    const bubble=document.createElement("div");
+    bubble.className="kn-inbox-message kn-admin";
+    const card=document.createElement("div");card.className="kn-handoff-card";
+    if(kind==="confirm"){
+      const intro=document.createElement("strong");intro.textContent=copy.liveConfirm;card.appendChild(intro);
+      const connect=document.createElement("button");connect.type="button";connect.textContent=copy.chatAgent;
+      connect.addEventListener("click",()=>{
+        card.replaceChildren();
+        const heading=document.createElement("strong");heading.textContent=copy.categories;card.appendChild(heading);
+        ["Orders","Payment & Billing","Website Support","Technical Issues","General Enquiry"].forEach(category=>{
+          const button=document.createElement("button");button.type="button";button.textContent=category;
+          button.addEventListener("click",()=>handoffAction("join",category));card.appendChild(button);
+        });
+      });
+      card.appendChild(connect);
+    }else{
+      const text=document.createElement("span");text.textContent=copy.queued;card.appendChild(text);
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="kn-handoff-cancel";cancel.textContent=copy.cancelQueue;
+      cancel.addEventListener("click",()=>handoffAction("cancel"));card.appendChild(cancel);
+    }
+    bubble.appendChild(card);messagesNode.appendChild(bubble);
+    const body=panel.querySelector(".kn-inbox-body");body.scrollTop=body.scrollHeight;
+  }
 
   function showMessage(item){
     if(!item || renderedIds.has(item.id)) return;
     renderedIds.add(item.id);
+    if(item.message==="__KN_HANDOFF_CONFIRM__"){renderHandoffCard(item,"confirm");return;}
+    if(item.message==="__KN_QUEUE_JOINED__"){renderHandoffCard(item,"queue");return;}
     const bubble=document.createElement("div");
     bubble.className="kn-inbox-message "+(item.sender==="buyer"?"kn-mine":"kn-admin");
     const raw=String(item.message||"");
@@ -210,6 +261,7 @@
       if(response.status===401) return;
       if(!response.ok) return;
       const data=await response.json();
+      updateHandoffState(data);
       (data.messages||[]).forEach(showMessage);
     }catch{}
   }
@@ -228,7 +280,7 @@
           if(check.ok){
             chatIdNode.textContent=session.chatId;
             messageInput.disabled=false;sendButton.disabled=false;
-            const data=await check.json();(data.messages||[]).forEach(showMessage);
+            const data=await check.json();updateHandoffState(data);(data.messages||[]).forEach(showMessage);
             pollHandle=setInterval(pollMessages,5000);
             return;
           }
@@ -244,6 +296,7 @@
       localStorage.setItem(storageKey,JSON.stringify(session));
       chatIdNode.textContent=session.chatId;
       messageInput.disabled=false;sendButton.disabled=false;
+      await pollMessages();
       pollHandle=setInterval(pollMessages,5000);
     }catch{
       chatIdNode.textContent="Unavailable";
