@@ -251,7 +251,7 @@ export async function onRequestPost({request,env}){
       try{
         const safeMessage=(attachment?(attachment.kind==="image"?"[Customer sent an image]":attachment.kind==="voice"?"[Customer sent a voice message]":"[Customer shared location]"):message).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
         let method="sendMessage", body;
-        if(attachment?.kind==="location"){method="sendLocation";body={chat_id:notifyChatId,latitude:attachment.lat,longitude:attachment.lng,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};}
+        if(attachment?.kind==="location"){method="sendLocation";body={chat_id:notifyChatId,latitude:attachment.lat,longitude:attachment.lng,reply_markup:{inline_keyboard:handoffState==="CHATTING"?[[{text:"Open Reply Mode",callback_data:"inbox:reply:"+chatId}],[{text:"Close Case",callback_data:"inbox:close:"+chatId}]]:handoffState==="IN_QUEUE"?[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]:[[{text:"Reply to Customer",callback_data:"inbox:reply:"+chatId}]]}};}
         else if(attachment?.kind==="image"||attachment?.kind==="voice"){
           const parts=attachment.data.split(",",2),mime=parts[0].match(/^data:([^;]+)/)?.[1]||"application/octet-stream";
           const bytes=Uint8Array.from(atob(parts[1]),c=>c.charCodeAt(0));
