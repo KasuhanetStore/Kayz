@@ -316,39 +316,32 @@ body.shopgo-clean{min-height:100vh;min-height:100svh;display:flex;flex-direction
 <script>document.getElementById("shopgo-footer-year").textContent=new Date().getFullYear();</script>
 
 <style id="shopgo-electric-blue-borders">
-/* Animated electric-blue graphic border: product sale cards only */
+/* Smooth blue neon pulse: sale product cards only */
 body.shopgo-clean .shopgo-product-grid > .shopgo-card,
 body.shopgo-clean .shopgo-product-grid > .toon-card{
  position:relative!important;
  isolation:isolate;
- border:3px solid #168bff!important;
- animation:shopgoSaleBorderBlink 1.25s ease-in-out infinite!important;
+ border:2px solid #168bff!important;
 }
 body.shopgo-clean .shopgo-product-grid > .shopgo-card::before,
 body.shopgo-clean .shopgo-product-grid > .toon-card::before{
  content:"";
  position:absolute;
  inset:-3px;
- padding:3px;
+ border:3px solid #168bff;
  border-radius:inherit;
- background:conic-gradient(from 0deg,transparent 0deg 245deg,#168bff 285deg,#55e5ff 315deg,#ffffff 330deg,#168bff 345deg,transparent 360deg);
- -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
- -webkit-mask-composite:xor;
- mask-composite:exclude;
- animation:shopgoSaleBorderOrbit 2s linear infinite;
+ opacity:.42;
  pointer-events:none;
- z-index:2;
+ z-index:3;
+ animation:shopgoBlueNeonPulse 3.2s ease-in-out infinite;
 }
-@keyframes shopgoSaleBorderOrbit{to{transform:rotate(360deg)}}
-@keyframes shopgoSaleBorderBlink{
- 0%,100%{border-color:#0878ff;box-shadow:0 0 4px rgba(22,139,255,.45),0 0 9px rgba(22,139,255,.25),inset 0 0 3px rgba(53,200,255,.12)}
- 50%{border-color:#55dcff;box-shadow:0 0 9px rgba(53,200,255,1),0 0 19px rgba(22,139,255,.9),0 0 30px rgba(22,139,255,.55),inset 0 0 7px rgba(53,200,255,.3)}
+@keyframes shopgoBlueNeonPulse{
+ 0%,100%{opacity:.38;filter:drop-shadow(0 0 2px rgba(22,139,255,.35)) drop-shadow(0 0 5px rgba(22,139,255,.2))}
+ 50%{opacity:1;filter:drop-shadow(0 0 4px rgba(22,139,255,.9)) drop-shadow(0 0 10px rgba(22,139,255,.7)) drop-shadow(0 0 16px rgba(22,139,255,.35))}
 }
 @media(prefers-reduced-motion:reduce){
- body.shopgo-clean .shopgo-product-grid > .shopgo-card,
- body.shopgo-clean .shopgo-product-grid > .toon-card{animation:none!important}
  body.shopgo-clean .shopgo-product-grid > .shopgo-card::before,
- body.shopgo-clean .shopgo-product-grid > .toon-card::before{animation:none!important}
+ body.shopgo-clean .shopgo-product-grid > .toon-card::before{animation:none;opacity:.75}
 }
 </style>
 <style id="shopgo-mobile-fit-layout">
