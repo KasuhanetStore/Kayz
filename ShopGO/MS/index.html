@@ -351,6 +351,20 @@ body.shopgo-clean .shopgo-product-grid > .toon-card::before{
  body.shopgo-clean .shopgo-product-grid > .toon-card::before{animation:none!important}
 }
 </style>
+<style id="shopgo-mobile-fit-layout">
+/* Keep the catalogue fitted to phone/tablet width without changing desktop layout */
+@media screen and (max-width:760px){
+ body.shopgo-clean .shopgo-main{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ body.shopgo-clean .shopgo-product-grid{width:100%!important;max-width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ body.shopgo-clean .shopgo-product-grid>.shopgo-card,
+ body.shopgo-clean .shopgo-product-grid>.toon-card{min-width:0!important;box-sizing:border-box!important;padding:10px!important}
+ body.shopgo-clean .shopgo-card-info h2,
+ body.shopgo-clean .toon-card h3{overflow-wrap:anywhere}
+}
+@media screen and (max-width:360px){
+ body.shopgo-clean .shopgo-product-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
 </head>
 <body class="shopgo-clean notranslate" translate="no">
 <header class="shopgo-header">
