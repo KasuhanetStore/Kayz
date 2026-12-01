@@ -48,6 +48,10 @@ async function send(env, chatId, text, keyboard, messageId) {
   });
 }
 
+function isInboxAgent(env, chatId) {
+  const allowed=[env.TELEGRAM_ADMIN_CHAT_ID,...String(env.TELEGRAM_AGENT_CHAT_IDS||"").split(",")].filter(Boolean).map(String);
+  return allowed.includes(String(chatId));
+}
 async function ensureInboxTables(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS inbox_chats (
     id TEXT PRIMARY KEY, chat_id TEXT NOT NULL UNIQUE, session_token_hash TEXT NOT NULL,
@@ -63,9 +67,12 @@ async function ensureInboxTables(db) {
     admin_chat_id TEXT PRIMARY KEY, target_chat_id TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`).run();
+  for (const column of ["handoff_state TEXT NOT NULL DEFAULT 'IDLE'","handoff_category TEXT","claimed_by TEXT","queued_at TEXT","claimed_at TEXT","closed_at TEXT"]) {
+    try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN " + column).run(); } catch {}
+  }
 }
 async function handleInboxAdminMessage(env, adminChatId, input) {
-  if(!env.TELEGRAM_ADMIN_CHAT_ID || String(adminChatId)!==String(env.TELEGRAM_ADMIN_CHAT_ID)) return false;
+  if(!isInboxAgent(env,adminChatId)) return false;
   await ensureInboxTables(env.DB);
   if(input==="/cancelreply") {
     await env.DB.prepare("DELETE FROM inbox_admin_sessions WHERE admin_chat_id=?").bind(String(adminChatId)).run();
@@ -81,9 +88,9 @@ async function handleInboxAdminMessage(env, adminChatId, input) {
     await send(env,adminChatId,"Reply is too long. Maximum 500 characters.");
     return true;
   }
-  const chat=await env.DB.prepare("SELECT status FROM inbox_chats WHERE chat_id=?")
+  const chat=await env.DB.prepare("SELECT status,handoff_state,claimed_by FROM inbox_chats WHERE chat_id=?")
     .bind(session.target_chat_id).first();
-  if(!chat || chat.status!=="open") {
+  if(!chat || chat.status!=="open" || (chat.handoff_state==="CHATTING" && String(chat.claimed_by)!==String(adminChatId))) {
     await env.DB.prepare("DELETE FROM inbox_admin_sessions WHERE admin_chat_id=?").bind(String(adminChatId)).run();
     await send(env,adminChatId,"This customer chat is unavailable or closed. No reply was sent.");
     return true;
@@ -559,8 +566,40 @@ export async function onRequestPost({ request, env }) {
       const action = callback.data;
       await telegram(env, "answerCallbackQuery", { callback_query_id: callback.id });
 
-      if (action.startsWith("inbox:reply:")) {
-        if(!env.TELEGRAM_ADMIN_CHAT_ID || String(chatId)!==String(env.TELEGRAM_ADMIN_CHAT_ID)) {
+      if (action.startsWith("inbox:claim:")) {
+        if(!isInboxAgent(env,chatId)){
+          await send(env,chatId,"You are not authorised to claim KasuhaNET Inbox cases.");
+        }else{
+          const targetChatId=action.slice("inbox:claim:".length);
+          await ensureInboxTables(env.DB);
+          const target=await env.DB.prepare("SELECT status,handoff_state,handoff_category FROM inbox_chats WHERE chat_id=?").bind(targetChatId).first();
+          if(!target||target.status!=="open"||target.handoff_state!=="IN_QUEUE"){
+            await send(env,chatId,"This case is no longer waiting in the queue.");
+          }else{
+            const claimed=await env.DB.prepare("UPDATE inbox_chats SET handoff_state='CHATTING',claimed_by=?,claimed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE chat_id=? AND handoff_state='IN_QUEUE' AND claimed_by IS NULL").bind(String(chatId),targetChatId).run();
+            if(!(claimed.meta?.changes>0)){
+              await send(env,chatId,"Another agent has already claimed this case.");
+            }else{
+              await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),targetChatId,"A KasuhaNET support agent has joined the conversation.").run();
+              await env.DB.prepare("INSERT INTO inbox_admin_sessions(admin_chat_id,target_chat_id) VALUES(?,?) ON CONFLICT(admin_chat_id) DO UPDATE SET target_chat_id=excluded.target_chat_id,updated_at=CURRENT_TIMESTAMP").bind(String(chatId),targetChatId).run();
+              await send(env,chatId,"<b>CASE CLAIMED</b>\\n\\nChat ID: <code>"+targetChatId+"</code>\\nCategory: "+target.handoff_category+"\\n\\nReply to the customer by sending your next Telegram message. Use /cancelreply to pause. Close the case with the button below.",[[{text:"CLOSE CASE",callback_data:"inbox:close:"+targetChatId}]]);
+            }
+          }
+        }
+      } else if(action.startsWith("inbox:close:")){
+        const targetChatId=action.slice("inbox:close:".length);
+        await ensureInboxTables(env.DB);
+        const target=await env.DB.prepare("SELECT handoff_state,claimed_by FROM inbox_chats WHERE chat_id=?").bind(targetChatId).first();
+        if(!isInboxAgent(env,chatId)||!target||target.handoff_state!=="CHATTING"||String(target.claimed_by)!==String(chatId)){
+          await send(env,chatId,"You cannot close this case. It may belong to another agent.");
+        }else{
+          await env.DB.prepare("UPDATE inbox_chats SET handoff_state='IDLE',handoff_category=NULL,claimed_by=NULL,queued_at=NULL,claimed_at=NULL,closed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE chat_id=? AND handoff_state='CHATTING' AND claimed_by=?").bind(targetChatId,String(chatId)).run();
+          await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),targetChatId,"The support agent has ended this live-chat session. You can continue with MR.JAY or request another agent.").run();
+          await env.DB.prepare("DELETE FROM inbox_admin_sessions WHERE admin_chat_id=? AND target_chat_id=?").bind(String(chatId),targetChatId).run();
+          await send(env,chatId,"Case "+targetChatId+" closed. The customer can start a new live-agent request.");
+        }
+      } else if (action.startsWith("inbox:reply:")) {
+        if(!isInboxAgent(env,chatId)) {
           await send(env,chatId,"You are not authorised to reply to KasuhaNET Inbox messages.");
         } else {
           const targetChatId=action.slice("inbox:reply:".length);
@@ -568,8 +607,8 @@ export async function onRequestPost({ request, env }) {
             await send(env,chatId,"Invalid Inbox Chat ID.");
           } else {
             await ensureInboxTables(env.DB);
-            const target=await env.DB.prepare("SELECT status FROM inbox_chats WHERE chat_id=?").bind(targetChatId).first();
-            if(!target || target.status!=="open") {
+            const target=await env.DB.prepare("SELECT status,handoff_state,claimed_by FROM inbox_chats WHERE chat_id=?").bind(targetChatId).first();
+            if(!target || target.status!=="open" || (target.handoff_state==="CHATTING"&&String(target.claimed_by)!==String(chatId))) {
               await send(env,chatId,"This customer chat is unavailable or closed.");
             } else {
               await env.DB.prepare(`INSERT INTO inbox_admin_sessions(admin_chat_id,target_chat_id)
