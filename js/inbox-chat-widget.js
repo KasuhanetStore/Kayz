@@ -185,6 +185,11 @@
     };
     handoffStatus.textContent=labels[currentHandoffState]||copy.status;
     handoffStatus.style.color=currentHandoffState==="CHATTING"?"#66efbd":currentHandoffState==="IN_QUEUE"?"#ffd27a":"#9eafc2";
+    panel.querySelectorAll(".kn-handoff-confirm button").forEach(button=>{button.disabled=currentHandoffState!=="WAITING_CONFIRM";});
+    panel.querySelectorAll(".kn-handoff-cancel").forEach(button=>{button.hidden=currentHandoffState!=="IN_QUEUE";});
+    panel.querySelectorAll(".kn-queue-label").forEach(label=>{
+      label.textContent=currentHandoffState==="CHATTING"?(isMalay?"Ejen sokongan telah menyertai chat.":"A support agent has joined the chat."):currentHandoffState==="IDLE"?(isMalay?"Giliran live agent telah tamat.":"The live-agent queue has ended."):copy.queued;
+    });
   }
   async function handoffAction(action,category){
     if(!session)return;
@@ -202,6 +207,7 @@
     bubble.className="kn-inbox-message kn-admin";
     const card=document.createElement("div");card.className="kn-handoff-card";
     if(kind==="confirm"){
+      card.classList.add("kn-handoff-confirm");
       const intro=document.createElement("strong");intro.textContent=copy.liveConfirm;card.appendChild(intro);
       const connect=document.createElement("button");connect.type="button";connect.textContent=copy.chatAgent;
       connect.addEventListener("click",()=>{
@@ -214,7 +220,7 @@
       });
       card.appendChild(connect);
     }else{
-      const text=document.createElement("span");text.textContent=copy.queued;card.appendChild(text);
+      const text=document.createElement("span");text.className="kn-queue-label";text.textContent=copy.queued;card.appendChild(text);
       const cancel=document.createElement("button");cancel.type="button";cancel.className="kn-handoff-cancel";cancel.textContent=copy.cancelQueue;
       cancel.addEventListener("click",()=>handoffAction("cancel"));card.appendChild(cancel);
     }
