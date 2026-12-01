@@ -38,6 +38,9 @@ async function ensureTables(db) {
     last_message_at TEXT
   )`).run();
   try { await db.prepare('ALTER TABLE inbox_chats ADD COLUMN page_path TEXT').run(); } catch {}
+  for (const column of ["handoff_state TEXT NOT NULL DEFAULT 'IDLE'","handoff_category TEXT","claimed_by TEXT","queued_at TEXT","claimed_at TEXT","closed_at TEXT"]) {
+    try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN " + column).run(); } catch {}
+  }
   await db.prepare(`CREATE TABLE IF NOT EXISTS inbox_messages (
     id TEXT PRIMARY KEY,
     chat_id TEXT NOT NULL,
