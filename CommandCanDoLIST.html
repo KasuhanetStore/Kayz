@@ -471,7 +471,7 @@ footer > * { position: relative; z-index: 1; }
  const cart=document.getElementById("knCommandCart"),toggle=document.getElementById("knCommandCartToggle");
  const list=document.getElementById("knWorkshopCartItems"),total=document.getElementById("knCommandCartTotal");
  const count=document.getElementById("knCommandCartCount"),floatCount=document.getElementById("knCommandCartFloatCount"),checkout=document.getElementById("knCommandCartCheckout");
- const products=[{check:dual,name:"DualStreamPro",price:47.70,url:"/Terminal-Option_EN.html?checkout=1"},{check:termux,name:"Termux Linux Full Setup",price:59,url:"/Termux-Linux-Full-Setup-EN.html?checkout=1"},{check:telegram,name:"Telegram Bot Build & Automation",price:100,url:"/Terminal-Option_EN.html?checkout=1&cart=telegram-bot-build"}];
+ const products=[{check:dual,name:"DualStreamPro",price:47.70,url:"/Terminal-Option_EN.html?checkout=1"},{check:termux,name:"Termux Linux Full Setup",price:59,url:"/Termux-Linux-Full-Setup-EN.html?checkout=1"},{check:telegram,name:"Telegram Bot Build & Automation",price:100,url:"/TeleBOT-Build.html?checkout=1"}];
  const money=v=>new Intl.NumberFormat("en-MY",{style:"currency",currency:"MYR",minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
  function updateCart(){
   const items=products.filter(p=>p.check.checked),sum=items.reduce((n,p)=>n+p.price,0);list.replaceChildren();
