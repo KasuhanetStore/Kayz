@@ -213,9 +213,14 @@
       connect.addEventListener("click",()=>{
         card.replaceChildren();
         const heading=document.createElement("strong");heading.textContent=copy.categories;card.appendChild(heading);
-        ["Orders","Payment & Billing","Website Support","Technical Issues","General Enquiry"].forEach(category=>{
-          const button=document.createElement("button");button.type="button";button.textContent=category;
-          button.addEventListener("click",()=>handoffAction("join",category));card.appendChild(button);
+        const categories=isMalay?[
+          ["Orders","Pesanan"],["Payment & Billing","Pembayaran & Bil"],["Website Support","Sokongan Website"],["Technical Issues","Masalah Teknikal"],["General Enquiry","Pertanyaan Umum"]
+        ]:[
+          ["Orders","Orders"],["Payment & Billing","Payment & Billing"],["Website Support","Website Support"],["Technical Issues","Technical Issues"],["General Enquiry","General Enquiry"]
+        ];
+        categories.forEach(([value,label])=>{
+          const button=document.createElement("button");button.type="button";button.textContent=label;
+          button.addEventListener("click",()=>handoffAction("join",value));card.appendChild(button);
         });
       });
       card.appendChild(connect);
