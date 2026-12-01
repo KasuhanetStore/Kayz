@@ -195,7 +195,7 @@ export async function onRequestPost({request,env}){
         const agentRecipients=[env.TELEGRAM_ADMIN_CHAT_ID,...String(env.TELEGRAM_AGENT_CHAT_IDS||"").split(",").map(value=>value.trim())].filter((value,index,array)=>value&&array.indexOf(value)===index);
         if(env.TELEGRAM_BOT_TOKEN&&agentRecipients.length){
           const page=await env.DB.prepare("SELECT page_path FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
-          const bodyText="<b>LIVE AGENT QUEUE</b>\n\n<b>CHAT ID</b>\n<code>"+chatId+"</code>\n<b>CATEGORY</b>\n"+category+"\n<b>PAGE</b>\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+          const bodyText="<b>LIVE AGENT QUEUE</b>\n\n<b>CHAT ID</b>\n<code>"+chatId+"</code>\n<b>CATEGORY</b>\n"+category.replace(/&/g,"&amp;")+"\n<b>PAGE</b>\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;");
           const results=await Promise.all(agentRecipients.map(async recipient=>{
             try{
               const body={chat_id:recipient,text:bodyText,parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]}};
