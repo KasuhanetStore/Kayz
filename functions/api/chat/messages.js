@@ -192,13 +192,18 @@ export async function onRequestPost({request,env}){
         if(!(result.meta?.changes>0)) return json({error:"Your live-agent request has already changed."},409);
         await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"__KN_QUEUE_JOINED__").run();
         let telegramNotified=false;
-        if(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_ADMIN_CHAT_ID){
-          try{
-            const page=await env.DB.prepare("SELECT page_path FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
-            const body={chat_id:env.TELEGRAM_ADMIN_CHAT_ID,text:"<b>LIVE AGENT QUEUE</b>\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n<b>CATEGORY</b>\\n"+category+"\\n<b>PAGE</b>\\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;"),parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]}};
-            const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-            const result=await response.json();telegramNotified=response.ok&&result.ok===true;
-          }catch{}
+        const agentRecipients=[env.TELEGRAM_ADMIN_CHAT_ID,...String(env.TELEGRAM_AGENT_CHAT_IDS||"").split(",").map(value=>value.trim())].filter((value,index,array)=>value&&array.indexOf(value)===index);
+        if(env.TELEGRAM_BOT_TOKEN&&agentRecipients.length){
+          const page=await env.DB.prepare("SELECT page_path FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+          const bodyText="<b>LIVE AGENT QUEUE</b>\\n\\n<b>CHAT ID</b>\\n<code>"+chatId+"</code>\\n<b>CATEGORY</b>\\n"+category+"\\n<b>PAGE</b>\\n"+String(page?.page_path||"/").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+          const results=await Promise.all(agentRecipients.map(async recipient=>{
+            try{
+              const body={chat_id:recipient,text:bodyText,parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"CLAIM CASE",callback_data:"inbox:claim:"+chatId}]]}};
+              const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+              const result=await response.json();return response.ok&&result.ok===true;
+            }catch{return false;}
+          }));
+          telegramNotified=results.some(Boolean);
         }
         return json({handoffState:"IN_QUEUE",queued:true,telegramNotified},201);
       }
