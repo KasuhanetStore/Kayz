@@ -431,9 +431,10 @@ footer > * { position: relative; z-index: 1; }
   <p class="dualstream-listing-desc">Build a custom Telegram bot designed to automate tasks, manage user conversations, and deliver AI-powered interactions. Includes bot configuration, automated workflows, user chat management, AI integration, and an optional online shop system for product listings, customer enquiries, and order handling.</p>
   <div class="dualstream-listing-features"><span>Automation</span><span>User Chat</span><span>AI Integration</span><span>Bot Configuration</span><span>Online Shop</span></div>
   <div class="dualstream-listing-bottom">
-    <strong class="dualstream-listing-price">CUSTOM QUOTE</strong>
-    <a class="dualstream-listing-view" href="/Support/">REQUEST A QUOTE →</a>
+    <strong class="dualstream-listing-price">RM 100.00</strong>
+    <a class="dualstream-listing-view" href="/Support/">VIEW PRODUCT →</a>
   </div>
+  <label class="dualstream-cart-select"><input id="telegramBotCartCheck" type="checkbox"> <span>Add Telegram Bot Build &amp; Automation to Cart</span></label>
  </article>
     </div>
 </main>
@@ -466,11 +467,11 @@ footer > * { position: relative; z-index: 1; }
 </script>
 <script>
 (function(){
- const dual=document.getElementById("dualStreamCartCheck"),termux=document.getElementById("termuxSetupCartCheck");
+ const dual=document.getElementById("dualStreamCartCheck"),termux=document.getElementById("termuxSetupCartCheck"),telegram=document.getElementById("telegramBotCartCheck");
  const cart=document.getElementById("knCommandCart"),toggle=document.getElementById("knCommandCartToggle");
  const list=document.getElementById("knWorkshopCartItems"),total=document.getElementById("knCommandCartTotal");
  const count=document.getElementById("knCommandCartCount"),floatCount=document.getElementById("knCommandCartFloatCount"),checkout=document.getElementById("knCommandCartCheckout");
- const products=[{check:dual,name:"DualStreamPro",price:47.70,url:"/Terminal-Option_EN.html?checkout=1"},{check:termux,name:"Termux Linux Full Setup",price:59,url:"/Termux-Linux-Full-Setup-EN.html?checkout=1"}];
+ const products=[{check:dual,name:"DualStreamPro",price:47.70,url:"/Terminal-Option_EN.html?checkout=1"},{check:termux,name:"Termux Linux Full Setup",price:59,url:"/Termux-Linux-Full-Setup-EN.html?checkout=1"},{check:telegram,name:"Telegram Bot Build & Automation",price:100,url:"/Terminal-Option_EN.html?checkout=1&cart=telegram-bot-build"}];
  const money=v=>new Intl.NumberFormat("en-MY",{style:"currency",currency:"MYR",minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
  function updateCart(){
   const items=products.filter(p=>p.check.checked),sum=items.reduce((n,p)=>n+p.price,0);list.replaceChildren();
@@ -478,10 +479,10 @@ footer > * { position: relative; z-index: 1; }
   items.forEach(p=>{const row=document.createElement("div");row.className="kn-workshop-cart-item";const name=document.createElement("span");name.className="kn-workshop-cart-name";name.textContent=p.name;const price=document.createElement("strong");price.textContent=money(p.price);const remove=document.createElement("button");remove.type="button";remove.className="kn-workshop-remove";remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+p.name+" from cart");remove.addEventListener("click",()=>{p.check.checked=false;updateCart();});row.append(name,price,remove);list.append(row);});
   total.textContent=money(sum);count.textContent=items.length+" item(s) in cart";floatCount.textContent=String(items.length);checkout.disabled=!items.length;toggle.classList.toggle("is-visible",items.length>0);if(!items.length)cart.classList.remove("is-open");
  }
- [dual,termux].forEach(c=>c.addEventListener("change",()=>{updateCart();if(c.checked)cart.classList.add("is-open");}));
+ [dual,termux,telegram].forEach(c=>c.addEventListener("change",()=>{updateCart();if(c.checked)cart.classList.add("is-open");}));
  toggle.addEventListener("click",()=>cart.classList.toggle("is-open"));
  document.addEventListener("click",e=>{if(cart.classList.contains("is-open")&&!cart.contains(e.target)&&!toggle.contains(e.target))cart.classList.remove("is-open");});
- checkout.addEventListener("click",()=>{const items=products.filter(p=>p.check.checked);if(!items.length)return;if(items.length===1)location.href=items[0].url;else location.href="/Terminal-Option_EN.html?checkout=1&cart="+encodeURIComponent(items.map(p=>p===products[0]?"dualstream-pro":"termux-linux-full-setup").join(","));});
+ checkout.addEventListener("click",()=>{const items=products.filter(p=>p.check.checked);if(!items.length)return;if(items.length===1)location.href=items[0].url;else location.href="/Terminal-Option_EN.html?checkout=1&cart="+encodeURIComponent(items.map(p=>p===products[0]?"dualstream-pro":p===products[1]?"termux-linux-full-setup":"telegram-bot-build").join(","));});
  updateCart();
 })();;
 </script>
