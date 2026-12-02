@@ -26,18 +26,26 @@ Included:
 Not included by default:
 - Additional pages, CMS, admin dashboard, member login, database, e-commerce, cart, payment gateway, professional copywriting, new logo, photography, domain, hosting, VPS, email hosting, paid third-party services, complex integrations or ongoing maintenance.
 
-### STANDARD — Standard Website
-Five pages: Home, About Us, Services / Products, Portfolio / Gallery, Contact Us.
+### PREMIUM_STANDARD — Premium Standard Website
+The live catalogue labels this product "KasuhaNET Premium Standard" (RM900++ published base price, subject to the live sale price and quotation). The detailed published scope is a multi-page website, generally 5-10 agreed pages, with custom CMS.
 
-Included:
-- Five responsive pages with consistent navigation and footer.
-- Customer-supplied content and media.
-- WhatsApp / social links and map location where supplied.
-- Basic SEO metadata per page.
-- Simple contact form only when the delivery method is agreed and configured.
+Included according to the approved scope:
+- Responsive multi-page website and consistent navigation.
+- Custom CMS for agreed content types.
+- Product showcase or club activity gallery.
+- Blog / Codex / documentation section.
+- Enquiry and booking forms with agreed notification destination.
+- Advanced SEO structure, heading hierarchy, XML sitemap and Google Search Console preparation.
+- Custom-domain support. Domain registration and renewal are not automatically included.
+- Payment gateway integration only when explicitly confirmed in the approved scope.
+
+The exact page list, CMS content types, form behavior, notification recipient, SEO keywords and any payment integration must be confirmed in the project intake and written scope before development. Do not assume e-commerce, cart, stock management, user accounts or every third-party integration is included.
 
 Not included by default:
-- CMS, admin dashboard, member login, database, e-commerce, cart, payment gateway, professional copywriting, new logo, photography, domain, hosting, VPS, email hosting, paid third-party services, complex integrations or ongoing maintenance.
+- Domain registration / renewal, hosting, VPS, email hosting and third-party recurring fees unless quoted.
+- Full e-commerce, cart, inventory and order management unless quoted.
+- Professional copywriting, new logo design or photography unless quoted.
+- Custom integrations, automation and ongoing maintenance unless agreed.
 
 Package prices are intentionally not duplicated in this module. The live product catalogue and checkout remain the source of truth for price and currency.
 
@@ -90,7 +98,7 @@ Customer must confirm spelling, contact information, claims/prices, asset usage 
 - functional_qa + seo_qa -> customer_preview
 - customer_preview -> revision_round -> deployment -> live_verification -> ownership_handover -> acceptance_closeout
 
-Tasks remain blocked until their declared dependencies are completed. The current module prepares this plan; a future persistence / runner adapter must enforce the gates.
+Tasks remain blocked until their declared dependencies are completed. The current module prepares the plan and dependencies. A production runner still needs an approved persistent store and authenticated staff/customer actions to enforce and record each gate.
 
 ## QA acceptance criteria
 - Page count matches the purchased package.
@@ -127,7 +135,7 @@ Any extra page, CMS, login, database, e-commerce, payment integration, custom au
 - [x] Project task plan with dependencies.
 - [x] QA and ownership handover checklist.
 - [x] Unit tests for package definitions, intake and plan generation.
-- [ ] Connect the package code to trusted product catalogue records.
+- [ ] Connect exact product codes from trusted checkout order records (LANDING and PREMIUM_STANDARD).
 - [ ] Persist project plans and task state using an approved store.
 - [ ] Staff UI / customer intake UI.
 - [ ] Preview approval and handover acceptance capture.
