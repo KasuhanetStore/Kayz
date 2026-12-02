@@ -63,6 +63,7 @@ export function createPaidOrderEvent(order) {
     customer_email: email,
     customer_phone: cleanText(order.customer_phone, 24),
     item_description: cleanText(order.package_name ?? order.description, 180),
+    fulfilment_type: cleanText(order.fulfilment_type, 32).toLowerCase() || "manual",
     amount,
     currency: cleanText(order.currency || "myr", 8).toLowerCase(),
     paid_at: cleanText(order.paid_at, 40) || null
