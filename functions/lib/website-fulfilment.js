@@ -4,7 +4,7 @@
  */
 
 const clean = (value, max = 500) =>
-  String(value ?? "").trim().replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, max);
+  String(value ?? "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
 
 const COMMON_INTAKE = Object.freeze([
   { key: "business_name", label: "Business / brand name", required: true },
