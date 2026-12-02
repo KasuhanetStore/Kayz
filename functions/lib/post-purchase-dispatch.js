@@ -3,7 +3,6 @@ import {
   createOrderWorkflow,
   buildFulfilmentPlan
 } from "./post-purchase-engine.js";
-import { createPaidInvoiceRecord } from "../api/order-operations.js";
 
 export async function ensurePostPurchaseWorkflowTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS post_purchase_workflows (
@@ -55,7 +54,9 @@ export async function dispatchVerifiedPaidOrder(db, gateway, orderId) {
     paid_at: row.paid_at
   });
 
-  const invoiceNo = await createPaidInvoiceRecord(db, safeGateway, row.id);
+  const invoice = await db.prepare("SELECT invoice_no FROM sales_invoices WHERE gateway = ? AND order_id = ?").bind(safeGateway, String(row.id)).first();
+  if (!invoice?.invoice_no) throw new Error("Existing paid invoice record is required before workflow dispatch");
+  const invoiceNo = invoice.invoice_no;
   const workflow = createOrderWorkflow(event);
   const fulfilment = buildFulfilmentPlan(event);
   await ensurePostPurchaseWorkflowTable(db);
