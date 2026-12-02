@@ -7,6 +7,8 @@ on:
       - "functions/lib/post-purchase-engine.js"
       - "tests/post-purchase-engine.test.js"
       - ".github/workflows/post-purchase-engine-tests.yml"
+      - "functions/api/chat/messages.js"
+      - "js/turnstile-widget.js"
   push:
     branches: [feature/post-purchase-engine-v1]
 
@@ -24,5 +26,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Inbox Chat JavaScript syntax
+        run: |
+          node --experimental-default-type=module --check functions/api/chat/messages.js
+          node --check js/turnstile-widget.js
       - name: Run isolated engine tests
         run: node --experimental-default-type=module --test tests/post-purchase-engine.test.js
