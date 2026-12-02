@@ -135,7 +135,7 @@ Any extra page, CMS, login, database, e-commerce, payment integration, custom au
 - [x] Project task plan with dependencies.
 - [x] QA and ownership handover checklist.
 - [x] Unit tests for package definitions, intake and plan generation.
-- [ ] Connect exact product codes from trusted checkout order records (LANDING and PREMIUM_STANDARD).
+- [ ] Connect exact product codes from trusted checkout order records (landing-page and premium-standard).
 - [ ] Persist project plans and task state using an approved store.
 - [ ] Staff UI / customer intake UI.
 - [ ] Preview approval and handover acceptance capture.
@@ -146,6 +146,6 @@ This is a ready-to-integrate preparation layer, not yet a live fulfilment automa
 
 
 ## Shared engine routing
-`createPaidOrderEvent` carries the trusted `product_code` supplied by a server-side order adapter. `buildFulfilmentPlan` routes `fulfilment_type=service` plus an exact `LANDING` or `STANDARD` code into `buildWebsiteProjectPlan`. The project plan retains the gateway reference (`stripe` or `toyyibpay`) but does not perform payment verification. Missing or unknown product codes continue to the generic manual-review route.
+`createPaidOrderEvent` carries the trusted `product_code` supplied by a server-side order adapter. `buildFulfilmentPlan` routes `fulfilment_type=service` plus an trusted `package_id` values `landing-page` or `premium-standard` (mapped internally to LANDING or STANDARD) into `buildWebsiteProjectPlan`. The project plan retains the gateway reference (`stripe` or `toyyibpay`) but does not perform payment verification. Missing or unknown product codes continue to the generic manual-review route.
 
 The server-side adapter must map the exact product code from the trusted paid order / catalogue. Do not derive it from customer-submitted form fields, a browser redirect or a fuzzy product description.
