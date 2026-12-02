@@ -31,6 +31,15 @@ const TRANSITIONS = Object.freeze({
 const cleanText = (value, max = 160) =>
   String(value ?? "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
 
+function resolveWebsiteProductCode(order) {
+  const explicit = cleanText(order?.product_code, 24).toUpperCase();
+  if (explicit === "LANDING" || explicit === "STANDARD") return explicit;
+  const packageId = cleanText(order?.package_id, 120).toLowerCase();
+  if (packageId === "landing-page") return "LANDING";
+  if (packageId === "premium-standard") return "STANDARD";
+  return "";
+}
+
 export function canTransitionOrder(from, to) {
   return Boolean(TRANSITIONS[from]?.includes(to));
 }
@@ -66,7 +75,7 @@ export function createPaidOrderEvent(order) {
     customer_phone: cleanText(order.customer_phone, 24),
     item_description: cleanText(order.package_name ?? order.description, 180),
     fulfilment_type: cleanText(order.fulfilment_type, 32).toLowerCase() || "manual",
-    product_code: cleanText(order.product_code, 24).toUpperCase(),
+    product_code: resolveWebsiteProductCode(order),
     amount,
     currency: cleanText(order.currency || "myr", 8).toLowerCase(),
     paid_at: cleanText(order.paid_at, 40) || null
