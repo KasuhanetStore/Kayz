@@ -2,7 +2,7 @@ name: Post-Purchase Engine Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/post-purchase-engine-v1-1]
     paths:
       - "functions/lib/post-purchase-engine.js"
       - "functions/lib/website-fulfilment.js"
