@@ -1,3 +1,5 @@
+import { buildWebsiteProjectPlan } from "./website-fulfilment.js";
+
 /**
  * KasuhaNET Post-Purchase Engine v1.0
  *
@@ -64,6 +66,7 @@ export function createPaidOrderEvent(order) {
     customer_phone: cleanText(order.customer_phone, 24),
     item_description: cleanText(order.package_name ?? order.description, 180),
     fulfilment_type: cleanText(order.fulfilment_type, 32).toLowerCase() || "manual",
+    product_code: cleanText(order.product_code, 24).toUpperCase(),
     amount,
     currency: cleanText(order.currency || "myr", 8).toLowerCase(),
     paid_at: cleanText(order.paid_at, 40) || null
@@ -167,6 +170,21 @@ export function buildFulfilmentPlan(event) {
     subscription: { route: "subscription_setup", requires_staff: false, steps: ["provision_access", "send_access_instructions", "confirm_activation"] },
     manual: { route: "manual_review", requires_staff: true, steps: ["review_order", "contact_customer", "approve_fulfilment"] }
   };
+  if (type === "service" && ["LANDING", "STANDARD"].includes(cleanText(event?.product_code, 24).toUpperCase())) {
+    const project = buildWebsiteProjectPlan(event.product_code, {
+      order_id: event.order_id,
+      gateway: event.gateway
+    });
+    return Object.freeze({
+      order_id: cleanText(event?.order_id, 100),
+      fulfilment_type: "service",
+      route: "website_project",
+      requires_staff: true,
+      product_code: project.package_code,
+      steps: ["customer_intake", "scope_lock", "content_preparation", "asset_preparation", "design_build", "functional_qa", "seo_qa", "customer_preview", "revision_round", "deployment", "live_verification", "ownership_handover", "acceptance_closeout"],
+      project
+    });
+  }
   const selected = plans[type] || plans.manual;
   return Object.freeze({
     order_id: cleanText(event?.order_id, 100),
