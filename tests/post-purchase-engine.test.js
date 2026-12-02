@@ -107,11 +107,11 @@ test("routes verified website service orders into package-specific project plans
     gateway: "toyyibpay",
     id: "bill_123",
     fulfilment_type: "service",
-    product_code: "STANDARD"
+    package_id: "premium-standard"
   });
   const plan = buildFulfilmentPlan(event);
   assert.equal(plan.route, "website_project");
-  assert.equal(plan.project.page_count, 5);
+  assert.equal(plan.project.page_count, "5-10");
   assert.equal(plan.project.payment_gateway, "toyyibpay");
   assert.equal(plan.project.invoice_reference, "reuse_existing_invoice_record");
 });
