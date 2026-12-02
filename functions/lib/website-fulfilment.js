@@ -75,22 +75,24 @@ const PACKAGES = Object.freeze({
   }),
   STANDARD: Object.freeze({
     code: "STANDARD",
-    name: "Standard Website",
-    page_count: 5,
-    pages: ["Home", "About Us", "Services / Products", "Portfolio / Gallery", "Contact Us"],
+    name: "Premium Standard Website",
+    page_count: "5-10",
+    pages: ["Home", "About Us", "Services / Products", "Blog / Documentation Centre", "Contact Us", "Additional agreed pages up to 10"],
     inclusions: [
-      "Lima halaman responsif dengan navigasi dan footer seragam",
-      "Kandungan dan imej berdasarkan bahan yang dibekalkan pelanggan",
-      "Pautan WhatsApp, media sosial dan lokasi / peta jika dibekalkan",
-      "SEO asas setiap halaman dan metadata perkongsian sosial",
-      "Borang hubungan ringkas hanya jika kaedah penghantaran borang telah dipersetujui"
+      "Website berbilang halaman dengan reka bentuk responsif dan navigasi seragam",
+      "Custom CMS untuk mengurus kandungan yang dipersetujui",
+      "Product showcase atau club activity gallery",
+      "Blog / Codex untuk artikel dan dokumentasi",
+      "Enquiry dan booking forms dengan kaedah notifikasi yang dipersetujui",
+      "SEO lanjutan, struktur heading, XML sitemap dan persediaan Google Search Console",
+      "Sokongan custom domain dan integrasi payment gateway hanya mengikut skop quotation"
     ],
     exclusions: [
-      "CMS / dashboard admin / login pengguna",
-      "Database, e-commerce, cart atau payment gateway",
+      "Yuran pendaftaran / pembaharuan domain dan hosting / VPS melainkan dinyatakan dalam quotation",
+      "Yuran payment provider dan perkhidmatan pihak ketiga",
+      "E-commerce penuh, cart, stok dan pengurusan pesanan melainkan dinyatakan",
       "Penulisan kandungan profesional, fotografi atau logo baharu",
-      "Domain, hosting, VPS, email hosting dan caj pihak ketiga",
-      "Integrasi kompleks, automasi tersuai dan penyelenggaraan berterusan"
+      "Integrasi kompleks, automasi tersuai dan penyelenggaraan berterusan melainkan dipersetujui"
     ]
   })
 });
@@ -126,10 +128,19 @@ export function buildWebsiteCustomerIntake(code) {
     package_code: pkg.code,
     package_name: pkg.name,
     page_count: pkg.page_count,
-    fields: COMMON_INTAKE.map(field => ({ ...field })),
+    fields: [
+      ...COMMON_INTAKE.map(field => ({ ...field })),
+      ...(pkg.code === "STANDARD" ? [
+        { key: "cms_content_types", label: "Jenis kandungan yang perlu diurus melalui CMS", required: true },
+        { key: "page_requirements", label: "Keperluan setiap halaman (sehingga 10 halaman)", required: true },
+        { key: "blog_gallery_materials", label: "Artikel, dokumentasi, produk atau bahan galeri", required: false },
+        { key: "form_requirements", label: "Keperluan borang enquiry / booking dan penerima notifikasi", required: true },
+        { key: "seo_keywords", label: "Kata kunci dan kawasan sasaran SEO", required: false }
+      ] : [])
+    ],
     package_specific_note: pkg.code === "LANDING"
       ? "Sediakan kandungan untuk satu halaman dan satu tawaran / tindakan utama."
-      : "Sediakan kandungan berasingan untuk lima halaman yang disenaraikan.",
+      : "Sediakan struktur 5-10 halaman, jenis kandungan CMS, bahan Blog/Codex atau galeri dan keperluan borang.",
     customer_must_confirm: [
       "Maklumat dan ejaan nama perniagaan adalah tepat",
       "Pelanggan mempunyai hak menggunakan semua logo, foto dan teks yang dihantar",
