@@ -6,11 +6,12 @@ on:
     paths:
       - "functions/lib/post-purchase-engine.js"
       - "tests/post-purchase-engine.test.js"
+      - "docs/POST-PURCHASE-ENGINE-V1.md"
       - ".github/workflows/post-purchase-engine-tests.yml"
       - "functions/api/chat/messages.js"
       - "js/turnstile-widget.js"
   push:
-    branches: [feature/post-purchase-engine-v1]
+    branches: [feature/post-purchase-engine-v1, feature/post-purchase-engine-v1-1]
 
 permissions:
   contents: read
