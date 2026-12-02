@@ -87,3 +87,35 @@ This branch is intentionally not wired into live payment callbacks. Before enabl
 - [ ] Staging and production verification
 
 This is a safe implementation foundation, not an active production automation. No live order, payment, or customer record is changed by this module.
+
+
+## v1.1 workflow completion layer
+
+The v1.1 branch expands the isolated engine without connecting it to a live gateway, database, Telegram bot, or email provider.
+
+### Full order journey
+
+1. **Verified payment** — accept only a server-verified paid record.
+2. **Invoice reference** — reuse the existing invoice record; never create a duplicate invoice.
+3. **Customer and staff notices** — prepare safe message content for later delivery adapters.
+4. **Order triage** — classify fulfilment using an explicit trusted catalogue value.
+5. **Staff assignment** — route service, physical, and unknown orders to staff review.
+6. **Fulfilment** — use a route-specific checklist for digital, service, physical, subscription, or manual orders.
+7. **Delivery confirmation** — wait for the delivery/acceptance step before closing the order.
+8. **Post-purchase care** — prepare follow-up schedule entries (default: 24 hours and 7 days after completion).
+9. **Exception handling** — track task failures, bounded error text, attempts, exponential retry timing, and manual review.
+10. **Audit trail** — retain immutable order-status history and task update timestamps in the workflow object.
+
+### New pure helpers
+
+- `buildFulfilmentPlan(event)`: explicit fulfilment route; unknown types go to manual review.
+- `transitionWorkflowTask(workflow, taskKey, nextStatus, details, now)`: validates task lifecycle and tracks attempts.
+- `canStartWorkflowTask(workflow, taskKey)`: checks declared task dependencies.
+- `calculateWorkflowRetry(attempt, nowMs, baseDelayMs, maxDelayMs)`: calculates a capped exponential retry timestamp; it does not run a queue.
+- `buildPostPurchaseFollowUpPlan(completedAt, offsetsHours)`: creates follow-up schedule entries; it does not send messages.
+- `buildCustomerOrderStatusNotice(orderId, status, itemName)`: prepares customer-safe status text.
+- `getWorkflowTaskId(eventId, taskKey)`: stable idempotency key for a future external queue/store.
+
+### Explicitly not activated
+
+This is still a workflow engine, not a live automation deployment. Persistent state, queue execution, Telegram delivery, email delivery, webhook adapters, and customer-facing live notifications require separately approved integration work and staging tests. No Stripe code, D1 schema, existing invoice helper, Telegram webhook, checkout page, or customer chat UI is changed by this v1.1 branch.

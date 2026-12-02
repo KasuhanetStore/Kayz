@@ -2,15 +2,18 @@ name: Post-Purchase Engine Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/post-purchase-engine-v1-1]
     paths:
       - "functions/lib/post-purchase-engine.js"
+      - "functions/lib/website-fulfilment.js"
       - "tests/post-purchase-engine.test.js"
+      - "tests/website-fulfilment.test.js"
+      - "docs/POST-PURCHASE-ENGINE-V1.md"
       - ".github/workflows/post-purchase-engine-tests.yml"
       - "functions/api/chat/messages.js"
       - "js/turnstile-widget.js"
   push:
-    branches: [feature/post-purchase-engine-v1]
+    branches: [feature/post-purchase-engine-v1, feature/post-purchase-engine-v1-1, feature/website-package-fulfilment-workflow]
 
 permissions:
   contents: read
@@ -31,4 +34,4 @@ jobs:
           node --experimental-default-type=module --check functions/api/chat/messages.js
           node --check js/turnstile-widget.js
       - name: Run isolated engine tests
-        run: node --experimental-default-type=module --test tests/post-purchase-engine.test.js
+        run: node --experimental-default-type=module --test tests/post-purchase-engine.test.js tests/website-fulfilment.test.js
