@@ -38,9 +38,9 @@
       if(state.id!==undefined)return state.id;
       state.id=window.turnstile.render(container,{
         sitekey:SITE_KEY,theme:"dark",appearance:"always",action,
-        callback(token){state.token=token;container.dataset.token=token;state.waiters.splice(0).forEach(resolve=>resolve(token));if(container.id==="knChatTurnstile")requestAnimationFrame(()=>container.classList.add("kn-verified"));},
-        "expired-callback"(){state.token="";delete container.dataset.token;},
-        "error-callback"(){state.token="";delete container.dataset.token;state.waiters.splice(0).forEach((_,i)=>{});}
+        callback(token){state.token=token;container.dataset.token=token;state.waiters.splice(0).forEach(waiter=>waiter.resolve(token));if(container.id==="knChatTurnstile")requestAnimationFrame(()=>container.classList.add("kn-verified"));},
+        "expired-callback"(){state.token="";delete container.dataset.token;state.waiters.splice(0).forEach(waiter=>waiter.reject(new Error("Security verification expired. Please try again.")));},
+        "error-callback"(){state.token="";delete container.dataset.token;state.waiters.splice(0).forEach(waiter=>waiter.reject(new Error("Security verification failed to load. Please refresh and try again.")));}
       });
       return state.id;
     }catch(error){states.delete(container);throw error;}
@@ -78,7 +78,7 @@
     const state=states.get(container);
     if(state?.token)return state.token;
     return new Promise((resolve,reject)=>{
-      state.waiters.push(resolve);
+      state.waiters.push({resolve,reject});
       container.scrollIntoView?.({block:"nearest",behavior:"smooth"});
     });
   }

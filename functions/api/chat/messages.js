@@ -2,6 +2,23 @@ import { ensureAILearningTables, getApprovedAIKnowledge, recordAIExperience } fr
 const ALLOWED_HOSTS = new Set(["kasuhanet.store", "www.kasuhanet.store", "kayz.pages.dev"]);
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 function cleanAIText(value){return String(value||"").replace(/\\([*_`~])/g,"$1").replace(/\*\*(.*?)\*\*/gs,"$1").replace(/[ \t]{2,}/g," ").trim();}
+function buildInboxFallbackReply(message) {
+  const text = String(message || "").trim();
+  const malay = /\b(saya|nak|boleh|berapa|harga|laman web|bisnes|kedai|tolong|macam mana)\b/i.test(text);
+  if (/\b(harga|price|berapa|cost|rm\s*299|rm\s*900|pakej|package)\b/i.test(text)) {
+    return malay
+      ? "Terima kasih kerana menghubungi KasuhaNET. Pakej Landing Page bermula RM299++, manakala Premium Standard bermula RM900++. Landing Page sesuai untuk satu halaman; Premium Standard untuk website berbilang halaman dengan CMS. Anda perlukan website jenis yang mana?"
+      : "Thanks for contacting KasuhaNET. The Landing Page package starts at RM299++, while Premium Standard starts at RM900++. Landing Page is for a focused single page; Premium Standard is a multi-page website with CMS. Which type do you need?";
+  }
+  if (/\b(payment|bayaran|paid|order|pesanan|invoice|resit|checkout)\b/i.test(text)) {
+    return malay
+      ? "Saya MR.JAY dari KasuhaNET. Saya boleh bantu semak pertanyaan pesanan. Untuk status bayaran atau invois, pasukan kami perlu mengesahkannya melalui rekod pembayaran rasmi. Ada nombor rujukan pesanan?"
+      : "I'm MR.JAY from KasuhaNET. I can help with your order enquiry. Payment and invoice status must be verified against the official payment record by our team. Do you have an order reference?";
+  }
+  return malay
+    ? "Hai! Saya MR.JAY (STAFF) KasuhaNET. Mesej anda sudah diterima. Saya boleh bantu tentang website, servis digital, pesanan atau sokongan teknikal. Apa yang anda ingin lakukan?"
+    : "Hello! I'm MR.JAY (STAFF) at KasuhaNET. Your message has been received. I can help with websites, digital services, orders or technical support. What would you like to do?";
+}
 function allowed(request){
   try{
     const url=new URL(request.url), origin=request.headers.get("Origin");
@@ -80,10 +97,8 @@ async function authorize(db,chatId,token){
 async function generateSalesReply(env, db, chatId, latestMessage) {
   // Cloudflare Workers AI binding is preferred. No paid API key is required
   // when the AI binding is enabled on the Pages project.
-  if (!env.AI || typeof env.AI.run !== "function") {
-    console.error("[KasuhaNET AI] Workers AI binding AI is missing or invalid in this deployment.");
-    return null;
-  }
+  const hasAI = Boolean(env.AI && typeof env.AI.run === "function");
+  if (!hasAI) console.error("[KasuhaNET AI] Workers AI binding AI is missing; using the built-in reply fallback.");
   const history = await db.prepare(`SELECT sender,message FROM inbox_messages
     WHERE chat_id=? ORDER BY created_at DESC, rowid DESC LIMIT 12`).bind(chatId).all();
   const messages = (history.results || []).reverse()
@@ -107,13 +122,20 @@ async function generateSalesReply(env, db, chatId, latestMessage) {
     "MR.JAY (STAFF) POST-PURCHASE OPERATIONS SOP:\n1. BEFORE PAYMENT: confirm selected package/service, customer name, email, phone, exact amount and gateway. Checkout creates a pending order record.\n2. PAYMENT VERIFICATION: only the Stripe signed webhook or ToyyibPay callback followed by server-side transaction verification confirms payment. A redirect, customer message, screenshot or payment slip is not proof. Pending means wait. Failed or expired means do not start work.\n3. AFTER VERIFIED PAYMENT: identify order ID, customer, item/scope, amount, gateway and paid timestamp. Preserve the order record, prepare a clear admin summary for the owner, a fulfilment checklist and a customer confirmation draft. Do not claim an alert was sent unless an authorised notification action confirms delivery. Do not begin custom work until scope, required assets/access and delivery expectations are confirmed by the owner.\n4. INVOICE: an invoice should contain a unique sequential invoice number, Kasuhanet Resources seller details, customer details, invoice date, order/reference ID, itemised description, quantity, unit price, total in RM, payment status/date, payment method and business contact. Match the invoice amount to the verified order. Never invent tax/SST, seller address, registration details or invoice number. Never claim an invoice was issued unless a real invoice record/document exists. Current system stores payment orders and payment status; do not claim automatic PDF invoice generation.\n5. FULFILMENT: classify as digital product delivery, website package setup, or custom-workshop project. For digital delivery, confirm the correct file/link and access. For website work, create a checklist, confirm requirements, content, domain/hosting ownership and approvals, then track queued, in progress, review and completed. For custom work, confirm written scope and quotation before work. Never ask for passwords or OTP; use secure delegated access.\n6. CUSTOMER COMMUNICATION: draft a receipt/order acknowledgement only after verified payment; do not claim it was sent unless an authorised send action confirms delivery. Explain next steps and request missing materials one at a time. Never promise a delivery date unless owner-approved.\n7. REPORTING: distinguish pending, paid, failed, expired, refunded and disputed. Report gross paid sales separately from pending orders, fees, refunds, costs and net profit. Never count pending/failed orders as revenue. Identify gateway and channel when known.\n8. ESCALATION: refunds, chargebacks, mismatched amounts, duplicate payments, unclear scope, tax questions, complaints, delivery failures and payment-detail changes go to the owner. Do not issue refunds, change orders, spend money or send external messages without explicit owner approval.\nAdmin can use /orders, /orders paid, /orders pending and /orders failed to view the latest 10 orders.",
     "Keep replies natural, clear and usually under 120 words."
   ].join(" ");
-  const result = await env.AI.run(env.AI_MODEL || "@cf/zai-org/glm-4.7-flash", {
-    messages: [{ role: "system", content: system }, ...messages],
-    max_completion_tokens: 220,
-    temperature: 0.35,
-    // GLM-4.7 enables reasoning by default. Disable it for a short customer-facing reply.
-    chat_template_kwargs: { enable_thinking: false }
-  });
+  let result = null;
+  if (hasAI) {
+    try {
+      result = await env.AI.run(env.AI_MODEL || "@cf/zai-org/glm-4.7-flash", {
+        messages: [{ role: "system", content: system }, ...messages],
+        max_completion_tokens: 220,
+        temperature: 0.35,
+        // GLM-4.7 enables reasoning by default. Disable it for a short customer-facing reply.
+        chat_template_kwargs: { enable_thinking: false }
+      });
+    } catch (error) {
+      console.error("[KasuhaNET AI] Model call failed; using the built-in reply fallback.", error?.message || String(error));
+    }
+  }
   // Accept both plain text and text-part arrays returned by Workers AI models.
   const generatedText =
     result?.choices?.[0]?.message?.content ??
@@ -126,11 +148,9 @@ async function generateSalesReply(env, db, chatId, latestMessage) {
     : Array.isArray(generatedText)
       ? generatedText.map(part => typeof part === "string" ? part : part?.text || "").join("")
       : "";
-  const reply = cleanAIText(extractedText).slice(0, 1800);
-  if (!reply) {
-    console.error("[KasuhaNET AI] Model returned no usable text. Response keys:", Object.keys(result || {}));
-    return null;
-  }
+  const modelReply = cleanAIText(extractedText).slice(0, 1800);
+  const reply = modelReply || buildInboxFallbackReply(latestMessage);
+  if (!modelReply) console.error("[KasuhaNET AI] No usable model reply; built-in reply fallback used.", { responseKeys: Object.keys(result || {}) });
   await db.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)")
     .bind(crypto.randomUUID(), chatId, reply).run();
   await db.prepare("UPDATE inbox_chats SET updated_at=CURRENT_TIMESTAMP,last_message_at=CURRENT_TIMESTAMP WHERE chat_id=?")
