@@ -1,4 +1,5 @@
 import { createPaidInvoiceRecord } from "./order-operations.js";
+import { dispatchVerifiedPaidOrder } from "../lib/post-purchase-dispatch.js";
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -140,7 +141,10 @@ export async function onRequestPost(context) {
     }
     if (status === "paid") {
       const invoiceOrderId = orderId || (await env.DB.prepare("SELECT id FROM stripe_orders WHERE stripe_checkout_session_id=?").bind(session.id).first())?.id;
-      if (invoiceOrderId) await createPaidInvoiceRecord(env.DB,"stripe",invoiceOrderId);
+      if (invoiceOrderId) {
+        await createPaidInvoiceRecord(env.DB,"stripe",invoiceOrderId);
+        await dispatchVerifiedPaidOrder(env.DB, "stripe", invoiceOrderId);
+      }
     }
   } catch {
     return json({ error: "Unable to update the order in D1." }, 500);
