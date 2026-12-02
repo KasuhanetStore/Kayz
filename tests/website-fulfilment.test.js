@@ -15,10 +15,10 @@ test("Landing Page package is one page with clear exclusions", () => {
   assert.ok(pkg.exclusions.some(item => /CMS/i.test(item)));
 });
 
-test("Standard Website package defines five pages", () => {
+test("Premium Standard package defines CMS-enabled 5 to 10 page scope", () => {
   const pkg = getWebsitePackageDefinition("STANDARD");
-  assert.equal(pkg.page_count, 5);
-  assert.deepEqual(pkg.pages, ["Home", "About Us", "Services / Products", "Portfolio / Gallery", "Contact Us"]);
+  assert.equal(pkg.page_count, "5-10");
+  assert.ok(pkg.inclusions.some(item => /Custom CMS/.test(item)));\n  assert.ok(pkg.inclusions.some(item => /Blog \/ Codex/.test(item)));\n  assert.ok(pkg.inclusions.some(item => /booking forms/.test(item)));\n  assert.ok(!pkg.exclusions.some(item => /CMS/.test(item)));
 });
 
 test("customer intake validates required materials without requesting secrets", () => {
@@ -27,7 +27,7 @@ test("customer intake validates required materials without requesting secrets", 
   assert.ok(!schema.fields.some(field => /password|otp|card/i.test(field.key)));
   const result = validateWebsiteIntake("STANDARD", { business_name: "ABC" });
   assert.equal(result.valid, false);
-  assert.ok(result.missing_required.includes("contact_email"));
+  assert.ok(result.missing_required.includes("contact_email"));\n  assert.ok(result.missing_required.includes("cms_content_types"));\n  assert.ok(result.missing_required.includes("form_requirements"));
 });
 
 test("builds a complete project plan with ordered gated tasks and ownership handover", () => {
