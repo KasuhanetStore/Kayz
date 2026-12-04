@@ -237,25 +237,6 @@ export async function onRequestPost({request,env}){
     if(chatMode==="assistant" && (normalisedMessage==="live agent"||normalisedMessage==="human agent"||normalisedMessage==="chat with agent")){
       await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"To speak with a live agent, please start a separate Live Agent chat. This Assistant conversation will remain separate.").run();
       return json({sent:true,chatMode:"assistant"},201);
-      const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
-      const hour=Number(parts.find(part=>part.type==="hour")?.value||0);
-      if(hour<7||hour>=23){
-        await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"Live-agent support is available daily from 7:00 AM to 11:00 PM Malaysia time (MYT). Please leave your message here and our team will follow up during operating hours.").run();
-        return json({sent:true,handoffState:"IDLE",outsideHours:true},201);
-      }
-      const current=await env.DB.prepare("SELECT handoff_state FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
-      const currentState=current?.handoff_state||"IDLE";
-      if(currentState==="IN_QUEUE"){
-        await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"Your live-agent request is already in the queue. Please wait or cancel the queue request.").run();
-        return json({sent:true,handoffState:"IN_QUEUE"},201);
-      }
-      if(currentState==="CHATTING"){
-        await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"You are already connected to a live support agent. Please continue in this chat.").run();
-        return json({sent:true,handoffState:"CHATTING"},201);
-      }
-      await env.DB.prepare("UPDATE inbox_chats SET handoff_state='WAITING_CONFIRM',updated_at=CURRENT_TIMESTAMP WHERE chat_id=? AND handoff_state IN ('IDLE','WAITING_CONFIRM')").bind(chatId).run();
-      await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"__KN_HANDOFF_CONFIRM__").run();
-      return json({sent:true,handoffState:"WAITING_CONFIRM"},201);
     }
     const recent=await env.DB.prepare(`SELECT COUNT(*) AS total FROM inbox_messages
       WHERE chat_id=? AND sender='buyer' AND created_at>=datetime('now','-1 minute')`).bind(chatId).first();
