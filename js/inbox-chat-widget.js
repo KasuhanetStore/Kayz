@@ -336,7 +336,7 @@
   function renderAssistantCheckout(messages){
     if(selectedChatMode!=="assistant" || messagesNode.querySelector(".kn-chat-checkout-card"))return;
     const lastBuyer=[...(messages||[])].reverse().find(item=>item?.sender==="buyer");
-    const buyerConfirmation=String(lastBuyer?.message||"").trim().replace(/[.!?]+$/g,"").replace(/\s+/g," ");
+    const buyerConfirmation=String(lastBuyer?.message||"").trim().replace(/[,.!?]+/g," ").replace(/\s+/g," ").trim();
     const isReadyToBuy=/^(?:(?:baik|ok(?:ay)?|ya|sure|yes)[\s,]*)?(?:ready|i am ready|i'm ready|ready to proceed|proceed|sedia|saya bersedia|teruskan(?: pembayaran)?|nak bayar|saya nak bayar|nak beli|saya nak beli|boleh(?:lah)?(?:\s+(?:saya\s+)?(?:beli|teruskan|nak beli))?|boleh saya beli|saya setuju|setuju|saya berminat nak beli|saya mahu beli|okay beli|ok beli)(?:[\s,]*(?:ya|teruskan|nak beli|saya setuju))*$/i.test(buyerConfirmation);
     if(!lastBuyer || !isReadyToBuy)return;
     const details=getAssistantCheckoutContext(messages);
