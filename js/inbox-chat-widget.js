@@ -23,6 +23,7 @@
     const api = await loadChatTurnstile();
     const widget = document.getElementById("knChatTurnstile");
     if (!widget) throw new Error("Security verification is unavailable.");
+    await api.prepare(widget, "chat_start");
     const token = await api.waitForToken(widget, "chat_start");
     api.consumeToken(widget, token);
     return token;
@@ -327,10 +328,6 @@
     assistant.append(assistantTitle,assistantDesc,staff,auto);
     assistant.addEventListener("click",()=>startChat("assistant"));
     picker.append(live,assistant);messagesNode.appendChild(picker);
-    const turnstileWidget=panel.querySelector("#knChatTurnstile");
-    loadChatTurnstile()
-      .then(api=>api.prepare(turnstileWidget,"chat_start"))
-      .catch(error=>{note.textContent=error.message||copy.notReady;note.style.display="block";});
   }
   async function startChat(mode){
     if(session)return;
