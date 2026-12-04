@@ -191,7 +191,7 @@
       return;
     }
     const labels={
-      IDLE:copy.status,
+      IDLE:"LIVE AGENT",
       WAITING_CONFIRM:copy.liveConfirm,
       IN_QUEUE:copy.queued,
       CHATTING:isMalay?"Sedang berbual dengan ejen":"Connected to a support agent"
