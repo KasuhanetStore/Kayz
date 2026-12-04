@@ -306,9 +306,12 @@
     for(let i=0;i<list.length;i++){
       const item=list[i],raw=String(item?.message||"").trim();
       if(item?.sender==="admin"){
-        if(/recommend(?:ed)?[^.]{0,100}Landing Page|Landing Page\s*\/\s*Basic Package/i.test(raw)){
+        const recommendation=/recommend(?:ed|ation)?|cadang(?:kan)?|syor(?:kan)?|lebih sesuai|paling sesuai|pilihan terbaik|sesuai untuk keperluan/i.test(raw);
+        const mentionsLanding=/Landing\s*Page(?:\s*\/\s*Basic)?|pakej\s+Basic/i.test(raw);
+        const mentionsPremium=/Premium\s+Standard/i.test(raw);
+        if(recommendation && mentionsLanding && !mentionsPremium){
           context.packageId="landing-page";context.packageName="Landing Page / Basic";context.price="RM299++";
-        }else if(/recommend(?:ed)?[^.]{0,100}Premium Standard|Premium Standard[^.]{0,100}recommend/i.test(raw)){
+        }else if(recommendation && mentionsPremium && !mentionsLanding){
           context.packageId="premium-standard";context.packageName="Premium Standard";context.price="RM900++";
         }
         if(/(?:your name|name and email|may i have your name|nama anda|nama penuh)/i.test(raw)){
@@ -333,7 +336,9 @@
   function renderAssistantCheckout(messages){
     if(selectedChatMode!=="assistant" || messagesNode.querySelector(".kn-chat-checkout-card"))return;
     const lastBuyer=[...(messages||[])].reverse().find(item=>item?.sender==="buyer");
-    if(!lastBuyer || !/^(ready|i am ready|i'm ready|ready to proceed|proceed|sedia|saya bersedia|teruskan|teruskan pembayaran|nak bayar|saya nak bayar|nak beli|saya nak beli|bolehlah|boleh saya beli|saya setuju|setuju|okay beli|ok beli|okay teruskan|ok teruskan)$/i.test(String(lastBuyer.message||"").trim()))return;
+    const buyerConfirmation=String(lastBuyer?.message||"").trim().replace(/[.!?]+$/g,"").replace(/\s+/g," ");
+    const isReadyToBuy=/^(?:(?:baik|ok(?:ay)?|ya|sure|yes)[\s,]*)?(?:ready|i am ready|i'm ready|ready to proceed|proceed|sedia|saya bersedia|teruskan(?: pembayaran)?|nak bayar|saya nak bayar|nak beli|saya nak beli|boleh(?:lah)?(?:\s+(?:saya\s+)?(?:beli|teruskan|nak beli))?|boleh saya beli|saya setuju|setuju|saya berminat nak beli|saya mahu beli|okay beli|ok beli)(?:[\s,]*(?:ya|teruskan|nak beli|saya setuju))*$/i.test(buyerConfirmation);
+    if(!lastBuyer || !isReadyToBuy)return;
     const details=getAssistantCheckoutContext(messages);
     if(!details.packageId)return;
     const card=document.createElement("section");card.className="kn-inbox-message kn-admin kn-chat-checkout-card";
