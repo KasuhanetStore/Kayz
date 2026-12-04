@@ -307,9 +307,9 @@
       const item=list[i],raw=String(item?.message||"").trim();
       if(item?.sender==="admin"){
         if(/recommend(?:ed)?[^.]{0,100}Landing Page|Landing Page\s*\/\s*Basic Package/i.test(raw)){
-          context.packageId="landing-page";context.packageName="Landing Page / Basic";context.price="RM299.00";
+          context.packageId="landing-page";context.packageName="Landing Page / Basic";context.price="RM299++";
         }else if(/recommend(?:ed)?[^.]{0,100}Premium Standard|Premium Standard[^.]{0,100}recommend/i.test(raw)){
-          context.packageId="premium-standard";context.packageName="Premium Standard";context.price="RM900.00";
+          context.packageId="premium-standard";context.packageName="Premium Standard";context.price="RM900++";
         }
         if(/(?:your name|name and email|may i have your name|nama anda|nama penuh)/i.test(raw)){
           const next=list[i+1];
@@ -333,7 +333,7 @@
   function renderAssistantCheckout(messages){
     if(selectedChatMode!=="assistant" || messagesNode.querySelector(".kn-chat-checkout-card"))return;
     const lastBuyer=[...(messages||[])].reverse().find(item=>item?.sender==="buyer");
-    if(!lastBuyer || !/^(ready|i am ready|i'm ready|ready to proceed|proceed|sedia|teruskan|nak bayar|saya nak bayar)$/i.test(String(lastBuyer.message||"").trim()))return;
+    if(!lastBuyer || !/^(ready|i am ready|i'm ready|ready to proceed|proceed|sedia|saya bersedia|teruskan|teruskan pembayaran|nak bayar|saya nak bayar|nak beli|saya nak beli|bolehlah|boleh saya beli|saya setuju|setuju|okay beli|ok beli|okay teruskan|ok teruskan)$/i.test(String(lastBuyer.message||"").trim()))return;
     const details=getAssistantCheckoutContext(messages);
     if(!details.packageId)return;
     const card=document.createElement("section");card.className="kn-inbox-message kn-admin kn-chat-checkout-card";
