@@ -342,6 +342,10 @@
     const price=document.createElement("strong");price.className="kn-checkout-price";price.textContent=details.price;
     const noteText=document.createElement("span");noteText.style.cssText="color:#aab9ca;font-size:10px;line-height:1.45";noteText.textContent=isMalay?"Harga pakej asas. Keperluan tambahan akan disebut harga secara berasingan.":"Base package price. Additional requirements will be quoted separately.";
     card.append(heading,packageName,price,noteText);
+    const checkoutDetails=document.createElement("div");
+    checkoutDetails.className="kn-checkout-details";
+    checkoutDetails.style.display="none";
+    let checkoutExpanded=false;
     function field(labelText,value,type,autocomplete){
       const wrap=document.createElement("label");wrap.className="kn-checkout-field";
       const label=document.createElement("span");label.textContent=labelText;
@@ -349,7 +353,7 @@
       if(type==="text")input.maxLength=100;
       if(type==="email")input.maxLength=254;
       if(type==="tel"){input.maxLength=25;input.inputMode="tel";}
-      wrap.append(label,input);card.appendChild(wrap);return input;
+      wrap.append(label,input);checkoutDetails.appendChild(wrap);return input;
     }
     const nameInput=field(isMalay?"Nama penuh":"Full name",details.name,"text","name");
     const emailInput=field("Email",details.email,"email","email");
@@ -364,18 +368,27 @@
       const textNode=document.createElement("span");textNode.textContent=title+" · "+description;
       label.append(radio,textNode);methods.appendChild(label);
     });
-    card.append(methodHeading,methods);
+    checkoutDetails.append(methodHeading,methods);
     const terms=document.createElement("label");terms.className="kn-checkout-terms";
     const termsInput=document.createElement("input");termsInput.type="checkbox";termsInput.required=true;
     const termsText=document.createElement("span");
     termsText.append(document.createTextNode(isMalay?"Saya telah membaca dan bersetuju dengan Terma & Syarat serta Polisi Privasi. ":"I have read and agree to the Terms & Conditions and Privacy Policy. "));
     const privacy=document.createElement("a");privacy.href="/Privacy-Policy/";privacy.target="_blank";privacy.rel="noopener";privacy.textContent=isMalay?"Polisi Privasi":"Privacy Policy";privacy.style.color="#62eaff";
-    termsText.appendChild(privacy);terms.append(termsInput,termsText);card.appendChild(terms);
-    const turnstile=document.createElement("div");turnstile.className="kn-turnstile-widget kn-chat-turnstile kn-chat-checkout-turnstile";turnstile.setAttribute("aria-label","Checkout security verification");card.appendChild(turnstile);
-    const payButton=document.createElement("button");payButton.type="button";payButton.className="kn-checkout-submit";payButton.textContent=isMalay?"TERUSKAN KE PEMBAYARAN":"CONTINUE TO PAYMENT";card.appendChild(payButton);
+    termsText.appendChild(privacy);terms.append(termsInput,termsText);checkoutDetails.appendChild(terms);
+    const turnstile=document.createElement("div");turnstile.className="kn-turnstile-widget kn-chat-turnstile kn-chat-checkout-turnstile";turnstile.setAttribute("aria-label","Checkout security verification");checkoutDetails.appendChild(turnstile);
+    const payButton=document.createElement("button");payButton.type="button";payButton.className="kn-checkout-submit";payButton.textContent=isMalay?"BAYAR SEKARANG":"PAY NOW";card.appendChild(payButton);
     const error=document.createElement("div");error.className="kn-checkout-error";error.setAttribute("role","alert");card.appendChild(error);
     let turnstilePrepared=false;
     payButton.addEventListener("click",async()=>{
+      if(!checkoutExpanded){
+        checkoutExpanded=true;
+        card.insertBefore(checkoutDetails,payButton);
+        checkoutDetails.style.display="grid";
+        checkoutDetails.style.gap="9px";
+        payButton.textContent=isMalay?"SAHKAN & TERUSKAN":"CONFIRM & CONTINUE";
+        const body=panel.querySelector(".kn-inbox-body");body.scrollTop=body.scrollHeight;
+        return;
+      }
       error.textContent="";
       const name=nameInput.value.trim(),email=emailInput.value.trim(),phone=phoneInput.value.trim();
       const digits=phone.replace(/\D/g,"");
