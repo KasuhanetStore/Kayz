@@ -306,7 +306,7 @@
     for(let i=0;i<list.length;i++){
       const item=list[i],raw=String(item?.message||"").trim();
       if(item?.sender==="admin"){
-        if(/recommend(?:ed)?[^.]{0,100}Landing Page|Landing Page\\s*\\/\\s*Basic Package/i.test(raw)){
+        if(/recommend(?:ed)?[^.]{0,100}Landing Page|Landing Page\s*\/\s*Basic Package/i.test(raw)){
           context.packageId="landing-page";context.packageName="Landing Page / Basic";context.price="RM299.00";
         }else if(/recommend(?:ed)?[^.]{0,100}Premium Standard|Premium Standard[^.]{0,100}recommend/i.test(raw)){
           context.packageId="premium-standard";context.packageName="Premium Standard";context.price="RM900.00";
@@ -315,15 +315,15 @@
           const next=list[i+1];
           if(next?.sender==="buyer" && !context.name){
             const value=String(next.message||"").trim();
-            if(value.length>=2 && value.length<=100 && !/@/.test(value) && !/^[+0-9().\\s-]+$/.test(value)) context.name=value;
+            if(value.length>=2 && value.length<=100 && !/@/.test(value) && !/^[+0-9().\s-]+$/.test(value)) context.name=value;
           }
         }
       }
       if(item?.sender==="buyer"){
-        const email=(raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i)||[])[0];
+        const email=(raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0];
         if(email)context.email=email;
-        if(/^[+0-9().\\s-]+$/.test(raw)){
-          const digits=raw.replace(/\\D/g,"");
+        if(/^[+0-9().\s-]+$/.test(raw)){
+          const digits=raw.replace(/\D/g,"");
           if(digits.length>=9&&digits.length<=15)context.phone=raw;
         }
       }
@@ -378,8 +378,8 @@
     payButton.addEventListener("click",async()=>{
       error.textContent="";
       const name=nameInput.value.trim(),email=emailInput.value.trim(),phone=phoneInput.value.trim();
-      const digits=phone.replace(/\\D/g,"");
-      if(name.length<2||! /^[^\\s@]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$/.test(email)||digits.length<9||digits.length>15){
+      const digits=phone.replace(/\D/g,"");
+      if(name.length<2||! /^[^\s@]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(email)||digits.length<9||digits.length>15){
         error.textContent=isMalay?"Sila semak nama, email dan nombor telefon.":"Please check your name, email and phone number.";return;
       }
       if(!termsInput.checked){error.textContent=isMalay?"Sila setujui Terma & Syarat sebelum meneruskan.":"Please accept the Terms & Conditions before continuing.";return;}
