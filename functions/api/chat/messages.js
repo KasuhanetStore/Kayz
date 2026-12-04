@@ -41,6 +41,7 @@ async function ensureTables(db){
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, telegram_message_id TEXT
   )`).run();
   try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN page_path TEXT").run(); } catch {}
+  try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN chat_mode TEXT NOT NULL DEFAULT 'live'").run(); } catch {}
   for (const column of ["handoff_state TEXT NOT NULL DEFAULT 'IDLE'","handoff_category TEXT","claimed_by TEXT","queued_at TEXT","claimed_at TEXT","closed_at TEXT"]) {
     try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN " + column).run(); } catch {}
   }
@@ -171,8 +172,8 @@ export async function onRequestGet({request,env}){
     const after=url.searchParams.get("after")||"";
     const rows=await env.DB.prepare(`SELECT id,sender,message,created_at FROM inbox_messages
       WHERE chat_id=? ORDER BY created_at DESC, rowid DESC LIMIT 100`).bind(chatId).all();
-    const state=await env.DB.prepare("SELECT handoff_state,handoff_category,claimed_by FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
-    return json({messages:(rows.results||[]).reverse(),handoffState:state?.handoff_state||"IDLE",category:state?.handoff_category||null,isClaimed:Boolean(state?.claimed_by)});
+    const state=await env.DB.prepare("SELECT handoff_state,handoff_category,claimed_by,chat_mode FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+    return json({messages:(rows.results||[]).reverse(),handoffState:state?.handoff_state||"IDLE",category:state?.handoff_category||null,isClaimed:Boolean(state?.claimed_by),chatMode:state?.chat_mode||"live"});
   }catch{return json({error:"Unable to load chat messages."},500);}
 }
 export async function onRequestPost({request,env}){
@@ -193,8 +194,11 @@ export async function onRequestPost({request,env}){
   try{
     await ensureTables(env.DB);
     if(!(await authorize(env.DB,chatId,token))) return json({error:"Chat session is invalid or expired."},401);
+    const chatModeRow=await env.DB.prepare("SELECT chat_mode FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
+    const chatMode=chatModeRow?.chat_mode==="assistant"?"assistant":"live";
     const action=typeof input?.handoffAction==="string"?input.handoffAction:"";
     if(action){
+      if(chatMode!=="live") return json({error:"Live-agent actions require a separate Live Agent chat."},409);
       const chat=await env.DB.prepare("SELECT handoff_state FROM inbox_chats WHERE chat_id=?").bind(chatId).first();
       const state=chat?.handoff_state||"IDLE";
       if(action==="cancel"){
@@ -230,7 +234,7 @@ export async function onRequestPost({request,env}){
       return json({error:"Unsupported live-agent action."},400);
     }
     const normalisedMessage=message.toLowerCase().replace(/[.!?\s]+$/g,"").trim();
-    if(normalisedMessage==="live agent"||normalisedMessage==="human agent"||normalisedMessage==="chat with agent"){
+    if(chatMode==="assistant" && (normalisedMessage==="live agent"||normalisedMessage==="human agent"||normalisedMessage==="chat with agent")){
       const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
       const hour=Number(parts.find(part=>part.type==="hour")?.value||0);
       if(hour<7||hour>=23){
@@ -263,7 +267,7 @@ export async function onRequestPost({request,env}){
 
     // Human-agent chats bypass AI. Normal conversations retain the existing AI response.
     let aiReplied = false;
-    if (!attachment && (handoffState==="IDLE" || handoffState==="WAITING_CONFIRM")) {
+    if (chatMode==="assistant" && !attachment && (handoffState==="IDLE" || handoffState==="WAITING_CONFIRM")) {
       try {
         aiReplied = Boolean(await generateSalesReply(env, env.DB, chatId, message));
       } catch (error) {
@@ -277,7 +281,7 @@ export async function onRequestPost({request,env}){
     // if Telegram is temporarily unavailable.
     let telegramNotified=false;
     const notifyChatId=handoffState==="CHATTING"&&handoff?.claimed_by?handoff.claimed_by:env.TELEGRAM_ADMIN_CHAT_ID;
-    if(env.TELEGRAM_BOT_TOKEN && notifyChatId){
+    if(chatMode==="live" && env.TELEGRAM_BOT_TOKEN && notifyChatId){
       try{
         const safeMessage=(attachment?(attachment.kind==="image"?"[Customer sent an image]":attachment.kind==="voice"?"[Customer sent a voice message]":"[Customer shared location]"):message).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
         let method="sendMessage", body;
