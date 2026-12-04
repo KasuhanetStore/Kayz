@@ -26,14 +26,14 @@
   const copy = isMalay ? {
     launcher:"Live Chat Support", title:"Live Chat Support", status:"Sokongan pelanggan",
     greeting:"Hai! Selamat datang ke KasuhaNET.",
-    intro:"Mesej anda akan dihantar terus kepada pasukan sokongan KasuhaNET.",
+    intro:"Pilih Live Agent untuk bercakap dengan staf atau Assistant untuk bantuan automatik.",
     placeholder:"Taip mesej anda...", send:"Hantar",
     notReady:"Tidak dapat menghantar mesej. Sila cuba semula.", liveConfirm:"Sambungkan anda dengan ejen sokongan?", chatAgent:"Chat dengan ejen", categories:"Pilih kategori sokongan", cancelQueue:"Batal giliran", queued:"Anda berada dalam giliran. Ejen akan menyambung sebentar lagi.", liveHours:"Sokongan ejen: 7:00 pagi hingga 11:00 malam (MYT).",
     close:"Tutup", minimize:"Kecilkan", maximize:"Besarkan", restore:"Pulihkan", menu:"Pilihan", clear:"Kosongkan chat", confirmClear:"Padam semua mesej dalam chat ini?", image:"Gambar", location:"Lokasi", voice:"Suara", recording:"Sedang merakam...", stop:"Henti rakaman", cancel:"Batal"
   } : {
     launcher:"Live Chat Support", title:"Live Chat Support", status:"Customer support",
     greeting:"Hello! Welcome to KasuhaNET.",
-    intro:"Your messages will be sent to the KasuhaNET support team.",
+    intro:"Choose Live Agent to speak with our team or Assistant for automated help.",
     placeholder:"Type your message...", send:"Send",
     notReady:"Unable to send your message. Please try again.", liveConfirm:"Would you like to connect with a support agent?", chatAgent:"Chat with agent", categories:"Choose a support category", cancelQueue:"Cancel queue", queued:"You are in the queue. An agent will join shortly.", liveHours:"Live-agent support: 7:00 AM to 11:00 PM (MYT).",
     close:"Close", minimize:"Minimize", maximize:"Maximize", restore:"Restore", menu:"Actions", clear:"Clear chat", confirmClear:"Delete all messages in this chat?", image:"Image", location:"Location", voice:"Voice", recording:"Recording...", stop:"Stop recording", cancel:"Cancel"
@@ -84,6 +84,12 @@
     #knInboxPanel .kn-inbox-compose input:focus{border-color:#00dff5}
     #knInboxPanel .kn-inbox-compose button{padding:0 13px;border:0;border-radius:9px;background:linear-gradient(135deg,#00d9f5,#087da8);color:#03121b;font-size:11px;font-weight:800;cursor:pointer}
     #knInboxPanel .kn-handoff-card{display:flex;flex-direction:column;gap:8px;min-width:210px;padding:11px;border:1px solid rgba(0,225,255,.24);border-radius:10px;background:#0b1b2a;color:#eaf3ff;font-size:12px}\n    #knInboxPanel .kn-handoff-card button{padding:9px 10px;border:1px solid rgba(0,225,255,.3);border-radius:8px;background:#102d40;color:#dffaff;font:600 11px Inter,Arial,sans-serif;cursor:pointer}\n    #knInboxPanel .kn-handoff-card button:hover{border-color:#00eaff;color:#00eaff}\n    #knInboxPanel .kn-handoff-card .kn-handoff-cancel{border-color:rgba(255,130,130,.35);color:#ffc1c1}
+    #knInboxPanel .kn-mode-picker{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    #knInboxPanel .kn-mode-option{display:flex;flex-direction:column;gap:6px;width:100%;padding:13px;border:1px solid rgba(0,225,255,.28);border-radius:11px;background:linear-gradient(135deg,#102234,#0b1724);color:#eaf3ff;text-align:left;cursor:pointer}
+    #knInboxPanel .kn-mode-option:hover{border-color:#00eaff;box-shadow:0 0 15px rgba(0,220,255,.12)}
+    #knInboxPanel .kn-mode-option strong{font-size:13px;letter-spacing:.3px}
+    #knInboxPanel .kn-mode-option span{color:#aab9ca;font-size:11px;line-height:1.45}
+    #knInboxPanel .kn-mode-option small{display:inline-flex;align-self:flex-start;gap:5px;padding:4px 7px;border:1px solid rgba(102,239,189,.3);border-radius:6px;color:#66efbd;font-size:9px;font-weight:800;letter-spacing:.4px}
     #knInboxPanel .kn-inbox-note{display:none;margin:0;padding:0 12px 10px;color:#ffc978;background:#0b1420;font-size:10px;line-height:1.4}
     #knInboxPanel.kn-maximized{inset:16px!important;right:16px!important;bottom:16px!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:15px}
     #knInboxPanel.kn-maximized .kn-inbox-body{padding:24px}
@@ -170,6 +176,7 @@
   let recorder=null,recordChunks=[];
   const storageKey = "kn_inbox_session_v1";
   let session = null;
+  let selectedChatMode = null;
   let pollHandle = null;
   const renderedIds = new Set();
   const handoffStatus=panel.querySelector(".kn-inbox-status");
@@ -177,6 +184,12 @@
   function updateHandoffState(data){
     if(!data)return;
     currentHandoffState=data.handoffState||currentHandoffState;
+    if(data.chatMode) selectedChatMode=data.chatMode;
+    if(selectedChatMode==="assistant"){
+      handoffStatus.textContent="MR.JAY (STAFF) · Auto Reply";
+      handoffStatus.style.color="#66efbd";
+      return;
+    }
     const labels={
       IDLE:copy.status,
       WAITING_CONFIRM:copy.liveConfirm,
@@ -277,41 +290,88 @@
       (data.messages||[]).forEach(showMessage);
     }catch{}
   }
-  async function connectChat(){
-    if(session) return;
+  function enableChatControls(){
+    messageInput.disabled=false;sendButton.disabled=false;
+    tools.hidden=false;
+    panel.querySelector("#knChatTurnstile").style.display="none";
+    panel.querySelector(".kn-inbox-welcome p").textContent=selectedChatMode==="assistant"
+      ? (isMalay?"Anda sedang berbual dengan MR.JAY (STAFF). Balasan automatik diaktifkan.":"You are chatting with MR.JAY (STAFF). Automatic replies are enabled.")
+      : (isMalay?"Mesej anda dihantar kepada pasukan Live Agent melalui saluran sokongan.":"Your messages are sent to the Live Agent support team.");
+  }
+  function renderModePicker(){
+    messagesNode.replaceChildren();renderedIds.clear();
+    messageInput.disabled=true;sendButton.disabled=true;tools.hidden=true;
+    chatIdNode.textContent=isMalay?"Belum dipilih":"Not selected";
+    const picker=document.createElement("div");picker.className="kn-mode-picker";
+    const heading=document.createElement("strong");
+    heading.textContent=isMalay?"Pilih jenis perbualan":"Choose a conversation type";
+    picker.appendChild(heading);
+    const live=document.createElement("button");live.type="button";live.className="kn-mode-option";
+    const liveTitle=document.createElement("strong");liveTitle.textContent="LIVE AGENT";
+    const liveDesc=document.createElement("span");liveDesc.textContent=isMalay?"Berbual terus dengan staf sokongan KasuhaNET.":"Chat directly with a KasuhaNET support agent.";
+    live.append(liveTitle,liveDesc);
+    live.addEventListener("click",()=>startChat("live"));
+    const assistant=document.createElement("button");assistant.type="button";assistant.className="kn-mode-option";
+    const assistantTitle=document.createElement("strong");assistantTitle.textContent="ASSISTANT";
+    const assistantDesc=document.createElement("span");assistantDesc.textContent=isMalay?"Bantuan automatik untuk pertanyaan dan maklumat KasuhaNET.":"Automated help for KasuhaNET enquiries and information.";
+    const staff=document.createElement("small");staff.textContent="MR.JAY (STAFF)";
+    const auto=document.createElement("small");auto.textContent="AUTO REPLY";
+    assistant.append(assistantTitle,assistantDesc,staff,auto);
+    assistant.addEventListener("click",()=>startChat("assistant"));
+    picker.append(live,assistant);messagesNode.appendChild(picker);
+  }
+  async function startChat(mode){
+    if(session)return;
+    selectedChatMode=mode;
+    note.style.display="none";
     chatIdNode.textContent="Connecting...";
+    const buttons=messagesNode.querySelectorAll("button");buttons.forEach(button=>button.disabled=true);
+    try{
+      const recaptchaToken=await getChatTurnstileToken();
+      const response=await fetch("/api/chat/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recaptchaToken,chatMode:mode})});
+      const data=await response.json();
+      if(!response.ok||!data.chatId||!data.sessionToken)throw new Error(data.error||"Chat setup failed");
+      session={chatId:data.chatId,sessionToken:data.sessionToken,chatMode:data.chatMode||mode};
+      localStorage.setItem(storageKey,JSON.stringify(session));
+      chatIdNode.textContent=session.chatId;
+      enableChatControls();messagesNode.replaceChildren();renderedIds.clear();
+      updateHandoffState({chatMode:session.chatMode,handoffState:"IDLE"});
+      await pollMessages();
+      if(pollHandle)clearInterval(pollHandle);
+      pollHandle=setInterval(pollMessages,5000);
+    }catch(error){
+      selectedChatMode=null;
+      renderModePicker();
+      note.textContent=error.message||copy.notReady;note.style.display="block";
+    }
+  }
+  async function connectChat(){
+    if(session)return;
     try{
       const saved=localStorage.getItem(storageKey);
       if(saved){
         const parsed=JSON.parse(saved);
-        if(parsed && /^KN-[A-F0-9]{10}$/.test(parsed.chatId) && /^[a-f0-9]{64}$/.test(parsed.sessionToken)){
+        if(parsed&&/^KN-[A-F0-9]{10}$/.test(parsed.chatId)&&/^[a-f0-9]{64}$/.test(parsed.sessionToken)){
           session=parsed;
           const check=await fetch("/api/chat/messages?chatId="+encodeURIComponent(session.chatId),{
             headers:{Authorization:"Bearer "+session.sessionToken},cache:"no-store"
           });
           if(check.ok){
-            chatIdNode.textContent=session.chatId;
-            messageInput.disabled=false;sendButton.disabled=false;
-            const data=await check.json();updateHandoffState(data);(data.messages||[]).forEach(showMessage);
+            const data=await check.json();
+            selectedChatMode=data.chatMode||session.chatMode||"live";
+            session.chatMode=selectedChatMode;localStorage.setItem(storageKey,JSON.stringify(session));
+            chatIdNode.textContent=session.chatId;enableChatControls();
+            updateHandoffState(data);(data.messages||[]).forEach(showMessage);
+            if(pollHandle)clearInterval(pollHandle);
             pollHandle=setInterval(pollMessages,5000);
             return;
           }
         }
-        localStorage.removeItem(storageKey);
-        session=null;
+        localStorage.removeItem(storageKey);session=null;
       }
-      const recaptchaToken = await getChatTurnstileToken();
-      const response=await fetch("/api/chat/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recaptchaToken})});
-      const data=await response.json();
-      if(!response.ok || !data.chatId || !data.sessionToken) throw new Error("Chat setup failed");
-      session={chatId:data.chatId,sessionToken:data.sessionToken};
-      localStorage.setItem(storageKey,JSON.stringify(session));
-      chatIdNode.textContent=session.chatId;
-      messageInput.disabled=false;sendButton.disabled=false;
-      await pollMessages();
-      pollHandle=setInterval(pollMessages,5000);
+      renderModePicker();
     }catch{
-      chatIdNode.textContent="Unavailable";
+      session=null;renderModePicker();
       note.textContent=copy.notReady;note.style.display="block";
     }
   }
