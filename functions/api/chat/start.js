@@ -38,6 +38,7 @@ async function ensureTables(db) {
     last_message_at TEXT
   )`).run();
   try { await db.prepare('ALTER TABLE inbox_chats ADD COLUMN page_path TEXT').run(); } catch {}
+  try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN chat_mode TEXT NOT NULL DEFAULT 'live'").run(); } catch {}
   for (const column of ["handoff_state TEXT NOT NULL DEFAULT 'IDLE'","handoff_category TEXT","claimed_by TEXT","queued_at TEXT","claimed_at TEXT","closed_at TEXT"]) {
     try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN " + column).run(); } catch {}
   }
@@ -65,6 +66,7 @@ export async function onRequestPost({request,env}) {
   if (!env.DB) return json({error:"D1 database binding DB is not configured."},503);
   let input;
   try { input = await request.json(); } catch { return json({error:"Invalid chat request."},400); }
+  const chatMode = input?.chatMode === "live" ? "live" : "assistant";
   if (!(await verifyChatRecaptcha(input?.recaptchaToken, env))) return json({error:"Security verification failed. Please refresh and try again."},403);
   try {
     await ensureTables(env.DB);
@@ -75,8 +77,8 @@ export async function onRequestPost({request,env}) {
     for (let attempt=0; attempt<5; attempt++) {
       chatId = "KN-" + randomHex(5).toUpperCase();
       try {
-        await env.DB.prepare("INSERT INTO inbox_chats (id,chat_id,session_token_hash,page_path) VALUES (?,?,?,?)")
-          .bind(crypto.randomUUID(),chatId,await sha256(token),pagePath).run();
+        await env.DB.prepare("INSERT INTO inbox_chats (id,chat_id,session_token_hash,page_path,chat_mode) VALUES (?,?,?,?,?)")
+          .bind(crypto.randomUUID(),chatId,await sha256(token),pagePath,chatMode).run();
         created = true;
         break;
       } catch (error) {
@@ -85,7 +87,7 @@ export async function onRequestPost({request,env}) {
       }
     }
     if (!created) return json({error:"Unable to create a chat session. Please try again."},500);
-    return json({chatId,sessionToken:token,status:"open"},201);
+    return json({chatId,sessionToken:token,status:"open",chatMode},201);
   } catch {
     return json({error:"Unable to start Inbox Chat. Please try again later."},500);
   }
