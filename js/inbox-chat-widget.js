@@ -301,6 +301,7 @@
   function renderModePicker(){
     messagesNode.replaceChildren();renderedIds.clear();
     messageInput.disabled=true;sendButton.disabled=true;tools.hidden=true;
+    panel.querySelector("#knChatTurnstile").style.display="";
     chatIdNode.textContent=isMalay?"Belum dipilih":"Not selected";
     const picker=document.createElement("div");picker.className="kn-mode-picker";
     const heading=document.createElement("strong");
@@ -327,6 +328,33 @@
     chatIdNode.textContent="Connecting...";
     const buttons=messagesNode.querySelectorAll("button");buttons.forEach(button=>button.disabled=true);
     try{
+      const saved=localStorage.getItem(storageKey);
+      if(saved){
+        const previous=JSON.parse(saved);
+        if(previous&&/^KN-[A-F0-9]{10}$/.test(previous.chatId)&&/^[a-f0-9]{64}$/.test(previous.sessionToken)){
+          const check=await fetch("/api/chat/messages?chatId="+encodeURIComponent(previous.chatId),{
+            headers:{Authorization:"Bearer "+previous.sessionToken},cache:"no-store"
+          });
+          if(check.ok){
+            const oldData=await check.json();
+            const previousMode=oldData.chatMode||previous.chatMode||"live";
+            if(previousMode===mode){
+              session={...previous,chatMode:previousMode};
+              localStorage.setItem(storageKey,JSON.stringify(session));
+              messagesNode.replaceChildren();renderedIds.clear();
+              chatIdNode.textContent=session.chatId;enableChatControls();
+              updateHandoffState(oldData);(oldData.messages||[]).forEach(showMessage);
+              if(pollHandle)clearInterval(pollHandle);
+              pollHandle=setInterval(pollMessages,5000);
+              return;
+            }
+          }else{
+            localStorage.removeItem(storageKey);
+          }
+        }else{
+          localStorage.removeItem(storageKey);
+        }
+      }
       const recaptchaToken=await getChatTurnstileToken();
       const response=await fetch("/api/chat/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recaptchaToken,chatMode:mode})});
       const data=await response.json();
@@ -347,36 +375,10 @@
   }
   async function connectChat(){
     if(session)return;
-    try{
-      const saved=localStorage.getItem(storageKey);
-      if(saved){
-        const parsed=JSON.parse(saved);
-        if(parsed&&/^KN-[A-F0-9]{10}$/.test(parsed.chatId)&&/^[a-f0-9]{64}$/.test(parsed.sessionToken)){
-          session=parsed;
-          const check=await fetch("/api/chat/messages?chatId="+encodeURIComponent(session.chatId),{
-            headers:{Authorization:"Bearer "+session.sessionToken},cache:"no-store"
-          });
-          if(check.ok){
-            const data=await check.json();
-            selectedChatMode=data.chatMode||session.chatMode||"live";
-            session.chatMode=selectedChatMode;localStorage.setItem(storageKey,JSON.stringify(session));
-            chatIdNode.textContent=session.chatId;enableChatControls();
-            updateHandoffState(data);(data.messages||[]).forEach(showMessage);
-            if(pollHandle)clearInterval(pollHandle);
-            pollHandle=setInterval(pollMessages,5000);
-            return;
-          }
-        }
-        localStorage.removeItem(storageKey);session=null;
-      }
-      renderModePicker();
-    }catch{
-      session=null;renderModePicker();
-      note.textContent=copy.notReady;note.style.display="block";
-    }
+    renderModePicker();
   }
   function openPanel(){panel.classList.add("kn-open");launcher.hidden=true;connectChat();}
-  function closePanel(){panel.classList.remove("kn-open","kn-maximized");launcher.hidden=false;maximizeButton.textContent="□";maximizeButton.title=copy.maximize;}
+  function closePanel(){panel.classList.remove("kn-open","kn-maximized");launcher.hidden=false;maximizeButton.textContent="□";maximizeButton.title=copy.maximize;if(pollHandle)clearInterval(pollHandle);pollHandle=null;session=null;selectedChatMode=null;}
   function toggleMaximize(){
     const maximized=panel.classList.toggle("kn-maximized");
     maximizeButton.textContent=maximized?"❐":"□";
