@@ -23,6 +23,7 @@
     const api = await loadChatTurnstile();
     const widget = document.getElementById("knChatTurnstile");
     if (!widget) throw new Error("Security verification is unavailable.");
+    widget.style.display = "";
     await api.prepare(widget, "chat_start");
     const token = await api.waitForToken(widget, "chat_start");
     api.consumeToken(widget, token);
@@ -309,7 +310,7 @@
   function renderModePicker(){
     messagesNode.replaceChildren();renderedIds.clear();
     messageInput.disabled=true;sendButton.disabled=true;tools.hidden=true;
-    panel.querySelector("#knChatTurnstile").style.display="";
+    panel.querySelector("#knChatTurnstile").style.display="none";
     chatIdNode.textContent=isMalay?"Belum dipilih":"Not selected";
     const picker=document.createElement("div");picker.className="kn-mode-picker";
     const heading=document.createElement("strong");
