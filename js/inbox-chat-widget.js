@@ -99,6 +99,19 @@
     #knInboxPanel .kn-mode-option strong{font-size:13px;letter-spacing:.3px}
     #knInboxPanel .kn-mode-option span{color:#aab9ca;font-size:11px;line-height:1.45}
     #knInboxPanel .kn-mode-option small{display:inline-flex;align-self:flex-start;gap:5px;padding:4px 7px;border:1px solid rgba(102,239,189,.3);border-radius:6px;color:#66efbd;font-size:9px;font-weight:800;letter-spacing:.4px}
+    #knInboxPanel .kn-chat-checkout-card{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;align-self:stretch;width:100%;max-width:100%;padding:13px;border:1px solid rgba(0,225,255,.3);border-radius:12px;background:linear-gradient(145deg,#102638,#0b1724);color:#eaf3ff}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-price{color:#66efbd;font-size:21px;font-weight:850}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-field{display:grid;gap:4px;color:#b9c8d8;font-size:10px}
+    #knInboxPanel .kn-chat-checkout-card input[type=text],#knInboxPanel .kn-chat-checkout-card input[type=email],#knInboxPanel .kn-chat-checkout-card input[type=tel]{box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:#091521;color:#fff;font:12px Inter,Arial,sans-serif}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-methods{display:grid;gap:7px}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-method{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid rgba(0,225,255,.2);border-radius:8px;background:#0b1b2a;color:#eaf3ff;font-size:11px}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-terms{display:flex;align-items:flex-start;gap:7px;color:#b9c8d8;font-size:10px;line-height:1.45}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-terms input{flex:0 0 auto;margin:1px 0 0}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-submit{width:100%;min-height:40px;border:0;border-radius:8px;background:linear-gradient(135deg,#00d9f5,#087da8);color:#03121b;font-size:11px;font-weight:850;cursor:pointer}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-submit:disabled{opacity:.55;cursor:wait}
+    #knInboxPanel .kn-chat-checkout-card .kn-checkout-error{color:#ffb4b4;font-size:10px;line-height:1.4}
+    #knInboxPanel .kn-chat-checkout-card .kn-chat-checkout-turnstile{display:none;min-height:65px}
+
     #knInboxPanel .kn-inbox-note{display:none;margin:0;padding:0 12px 10px;color:#ffc978;background:#0b1420;font-size:10px;line-height:1.4}
     #knInboxPanel.kn-maximized{inset:16px!important;right:16px!important;bottom:16px!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:15px}
     #knInboxPanel.kn-maximized .kn-inbox-body{padding:24px}
@@ -286,6 +299,119 @@
     const body=panel.querySelector(".kn-inbox-body");
     body.scrollTop=body.scrollHeight;
   }
+
+  function getAssistantCheckoutContext(messages){
+    const context={packageId:"",packageName:"",price:"",name:"",email:"",phone:""};
+    const list=Array.isArray(messages)?messages:[];
+    for(let i=0;i<list.length;i++){
+      const item=list[i],raw=String(item?.message||"").trim();
+      if(item?.sender==="admin"){
+        if(/recommend(?:ed)?[^.]{0,100}Landing Page|Landing Page\\s*\\/\\s*Basic Package/i.test(raw)){
+          context.packageId="landing-page";context.packageName="Landing Page / Basic";context.price="RM299.00";
+        }else if(/recommend(?:ed)?[^.]{0,100}Premium Standard|Premium Standard[^.]{0,100}recommend/i.test(raw)){
+          context.packageId="premium-standard";context.packageName="Premium Standard";context.price="RM900.00";
+        }
+        if(/(?:your name|name and email|may i have your name|nama anda|nama penuh)/i.test(raw)){
+          const next=list[i+1];
+          if(next?.sender==="buyer" && !context.name){
+            const value=String(next.message||"").trim();
+            if(value.length>=2 && value.length<=100 && !/@/.test(value) && !/^[+0-9().\\s-]+$/.test(value)) context.name=value;
+          }
+        }
+      }
+      if(item?.sender==="buyer"){
+        const email=(raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i)||[])[0];
+        if(email)context.email=email;
+        if(/^[+0-9().\\s-]+$/.test(raw)){
+          const digits=raw.replace(/\\D/g,"");
+          if(digits.length>=9&&digits.length<=15)context.phone=raw;
+        }
+      }
+    }
+    return context;
+  }
+  function renderAssistantCheckout(messages){
+    if(selectedChatMode!=="assistant" || messagesNode.querySelector(".kn-chat-checkout-card"))return;
+    const lastBuyer=[...(messages||[])].reverse().find(item=>item?.sender==="buyer");
+    if(!lastBuyer || !/^(ready|i am ready|i'm ready|ready to proceed|proceed|sedia|teruskan|nak bayar|saya nak bayar)$/i.test(String(lastBuyer.message||"").trim()))return;
+    const details=getAssistantCheckoutContext(messages);
+    if(!details.packageId)return;
+    const card=document.createElement("section");card.className="kn-inbox-message kn-admin kn-chat-checkout-card";
+    const heading=document.createElement("strong");heading.textContent=isMalay?"Pembayaran Selamat":"Secure Payment";
+    const packageName=document.createElement("span");packageName.textContent=details.packageName;
+    const price=document.createElement("strong");price.className="kn-checkout-price";price.textContent=details.price;
+    const noteText=document.createElement("span");noteText.style.cssText="color:#aab9ca;font-size:10px;line-height:1.45";noteText.textContent=isMalay?"Harga pakej asas. Keperluan tambahan akan disebut harga secara berasingan.":"Base package price. Additional requirements will be quoted separately.";
+    card.append(heading,packageName,price,noteText);
+    function field(labelText,value,type,autocomplete){
+      const wrap=document.createElement("label");wrap.className="kn-checkout-field";
+      const label=document.createElement("span");label.textContent=labelText;
+      const input=document.createElement("input");input.type=type;input.value=value||"";input.autocomplete=autocomplete;input.required=true;
+      if(type==="text")input.maxLength=100;
+      if(type==="email")input.maxLength=254;
+      if(type==="tel"){input.maxLength=25;input.inputMode="tel";}
+      wrap.append(label,input);card.appendChild(wrap);return input;
+    }
+    const nameInput=field(isMalay?"Nama penuh":"Full name",details.name,"text","name");
+    const emailInput=field("Email",details.email,"email","email");
+    const phoneInput=field(isMalay?"Nombor telefon":"Phone number",details.phone,"tel","tel");
+    const methodHeading=document.createElement("strong");methodHeading.style.cssText="font-size:10px;letter-spacing:.5px";methodHeading.textContent=isMalay?"KAEDAH PEMBAYARAN":"PAYMENT METHOD";
+    const methods=document.createElement("div");methods.className="kn-checkout-methods";
+    let selectedMethod="stripe";
+    [["stripe","STRIPE","Debit / credit card"],["toyyibpay","TOYYIBPAY","FPX · Card · DuitNow QR (if active)"]].forEach(([value,title,description])=>{
+      const label=document.createElement("label");label.className="kn-checkout-method";
+      const radio=document.createElement("input");radio.type="radio";radio.name="knChatPaymentMethod";radio.value=value;radio.checked=value==="stripe";
+      radio.addEventListener("change",()=>{selectedMethod=value;});
+      const textNode=document.createElement("span");textNode.textContent=title+" · "+description;
+      label.append(radio,textNode);methods.appendChild(label);
+    });
+    card.append(methodHeading,methods);
+    const terms=document.createElement("label");terms.className="kn-checkout-terms";
+    const termsInput=document.createElement("input");termsInput.type="checkbox";termsInput.required=true;
+    const termsText=document.createElement("span");
+    termsText.append(document.createTextNode(isMalay?"Saya telah membaca dan bersetuju dengan Terma & Syarat serta Polisi Privasi. ":"I have read and agree to the Terms & Conditions and Privacy Policy. "));
+    const privacy=document.createElement("a");privacy.href="/Privacy-Policy/";privacy.target="_blank";privacy.rel="noopener";privacy.textContent=isMalay?"Polisi Privasi":"Privacy Policy";privacy.style.color="#62eaff";
+    termsText.appendChild(privacy);terms.append(termsInput,termsText);card.appendChild(terms);
+    const turnstile=document.createElement("div");turnstile.className="kn-turnstile-widget kn-chat-turnstile kn-chat-checkout-turnstile";turnstile.setAttribute("aria-label","Checkout security verification");card.appendChild(turnstile);
+    const payButton=document.createElement("button");payButton.type="button";payButton.className="kn-checkout-submit";payButton.textContent=isMalay?"TERUSKAN KE PEMBAYARAN":"CONTINUE TO PAYMENT";card.appendChild(payButton);
+    const error=document.createElement("div");error.className="kn-checkout-error";error.setAttribute("role","alert");card.appendChild(error);
+    let turnstilePrepared=false;
+    payButton.addEventListener("click",async()=>{
+      error.textContent="";
+      const name=nameInput.value.trim(),email=emailInput.value.trim(),phone=phoneInput.value.trim();
+      const digits=phone.replace(/\\D/g,"");
+      if(name.length<2||! /^[^\\s@]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$/.test(email)||digits.length<9||digits.length>15){
+        error.textContent=isMalay?"Sila semak nama, email dan nombor telefon.":"Please check your name, email and phone number.";return;
+      }
+      if(!termsInput.checked){error.textContent=isMalay?"Sila setujui Terma & Syarat sebelum meneruskan.":"Please accept the Terms & Conditions before continuing.";return;}
+      payButton.disabled=true;payButton.textContent=isMalay?"MENYEDIAKAN PEMBAYARAN...":"PREPARING PAYMENT...";
+      let api=null;
+      try{
+        turnstile.style.display="flex";
+        api=await loadChatTurnstile();
+        if(turnstilePrepared)await api.prepare(turnstile,"checkout");
+        else{await api.render(turnstile,"checkout");turnstilePrepared=true;}
+        const recaptchaToken=await api.waitForToken(turnstile,"checkout");
+        api.consumeToken(turnstile,recaptchaToken);
+        turnstile.classList.add("kn-verified");
+        const endpoint=selectedMethod==="toyyibpay"?"/api/toyyibpay-create-bill":"/api/create-checkout";
+        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+          packageId:details.packageId,name,email,phone,locale:isMalay?"MS":"EN",
+          termsAccepted:true,termsVersion:"2026-11-25",recaptchaToken
+        })});
+        const result=await response.json();
+        if(!response.ok||!result.url)throw new Error(result.error||"Unable to start secure checkout.");
+        payButton.textContent=isMalay?"MENGALIH KE PEMBAYARAN...":"REDIRECTING TO PAYMENT...";
+        window.location.assign(result.url);
+      }catch(err){
+        error.textContent=err?.message||"Unable to start secure checkout. Please try again.";
+        payButton.disabled=false;payButton.textContent=isMalay?"CUBA LAGI":"TRY PAYMENT AGAIN";
+        if(api&&turnstilePrepared){try{await api.prepare(turnstile,"checkout");}catch{}}
+      }
+    });
+    messagesNode.appendChild(card);
+    const body=panel.querySelector(".kn-inbox-body");body.scrollTop=body.scrollHeight;
+  }
+
   async function pollMessages(){
     if(!session) return;
     try{
@@ -297,6 +423,7 @@
       const data=await response.json();
       updateHandoffState(data);
       (data.messages||[]).forEach(showMessage);
+      if(data.chatMode==="assistant")renderAssistantCheckout(data.messages||[]);
     }catch{}
   }
   function enableChatControls(){
@@ -446,6 +573,7 @@
     e.preventDefault();
     const message=messageInput.value.trim();
     if(!message || !session) return;
+    messagesNode.querySelector(".kn-chat-checkout-card")?.remove();
     sendButton.disabled=true;
     try{
       const response=await fetch("/api/chat/messages",{
