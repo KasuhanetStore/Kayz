@@ -263,7 +263,7 @@ export async function onRequestPost({request,env}){
 
     // Human-agent chats bypass AI. Normal conversations retain the existing AI response.
     let aiReplied = false;
-    if (!attachment && handoffState==="IDLE") {
+    if (!attachment && (handoffState==="IDLE" || handoffState==="WAITING_CONFIRM")) {
       try {
         aiReplied = Boolean(await generateSalesReply(env, env.DB, chatId, message));
       } catch (error) {
