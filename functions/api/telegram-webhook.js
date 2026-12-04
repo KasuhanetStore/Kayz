@@ -73,9 +73,11 @@ async function ensureInboxTables(db) {
     try { await db.prepare("ALTER TABLE inbox_chats ADD COLUMN " + column).run(); } catch {}
   }
 }
-async function handleInboxAdminMessage(env, adminChatId, input) {
+async function handleInboxAdminMessage(env, adminChatId, telegramMessage) {
   if(!isInboxAgent(env,adminChatId)) return false;
   await ensureInboxTables(env.DB);
+  const input=String(telegramMessage?.text||telegramMessage?.caption||"").trim();
+  const media=telegramMessage?.voice||telegramMessage?.audio||null;
   if(input==="/cancelreply") {
     await env.DB.prepare("DELETE FROM inbox_admin_sessions WHERE admin_chat_id=?").bind(String(adminChatId)).run();
     await send(env,adminChatId,"Inbox reply mode cancelled.");
@@ -84,12 +86,7 @@ async function handleInboxAdminMessage(env, adminChatId, input) {
   const session=await env.DB.prepare("SELECT target_chat_id FROM inbox_admin_sessions WHERE admin_chat_id=?")
     .bind(String(adminChatId)).first();
   if(!session) return false;
-  const reply=input.trim();
-  if(!reply) return true;
-  if(reply.length>500) {
-    await send(env,adminChatId,"Reply is too long. Maximum 500 characters.");
-    return true;
-  }
+  if(!input&&!media) return true;
   const chat=await env.DB.prepare("SELECT status,handoff_state,claimed_by FROM inbox_chats WHERE chat_id=?")
     .bind(session.target_chat_id).first();
   if(!chat || chat.status!=="open" || (chat.handoff_state==="IN_QUEUE") || (chat.handoff_state==="CHATTING" && String(chat.claimed_by)!==String(adminChatId))) {
@@ -97,12 +94,44 @@ async function handleInboxAdminMessage(env, adminChatId, input) {
     await send(env,adminChatId,"This customer chat is unavailable or closed. No reply was sent.");
     return true;
   }
+  let reply=input;
+  if(media){
+    const fileSize=Number(media.file_size||0);
+    if(fileSize>800000){
+      await send(env,adminChatId,"Voice note is too large for the current inbox attachment limit (800 KB). Send a shorter voice note or a text reply.");
+      return true;
+    }
+    try{
+      const file=await telegram(env,"getFile",{file_id:media.file_id});
+      if(!file?.file_path) throw new Error("Telegram file path unavailable");
+      const fileResponse=await fetch("https://api.telegram.org/file/bot"+env.TELEGRAM_BOT_TOKEN+"/"+file.file_path);
+      if(!fileResponse.ok) throw new Error("Telegram voice download failed");
+      const length=Number(fileResponse.headers.get("content-length")||0);
+      if(length>800000) throw new Error("Voice note exceeds inbox limit");
+      const bytes=new Uint8Array(await fileResponse.arrayBuffer());
+      if(!bytes.length||bytes.length>800000) throw new Error("Voice note exceeds inbox limit");
+      let binary="";
+      for(let offset=0;offset<bytes.length;offset+=0x8000){
+        binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+      }
+      const suppliedMime=String(media.mime_type||"audio/ogg").toLowerCase();
+      const mime=suppliedMime.startsWith("audio/")?suppliedMime:"audio/ogg";
+      reply=JSON.stringify({kind:"voice",data:"data:"+mime+";base64,"+btoa(binary)});
+    }catch(error){
+      console.error("KasuhaNET Telegram inbox voice transfer failed:",error?.message||String(error));
+      await send(env,adminChatId,"Unable to transfer this voice note to the website inbox. Please try a shorter voice note or send text.");
+      return true;
+    }
+  }else if(reply.length>500){
+    await send(env,adminChatId,"Reply is too long. Maximum 500 characters.");
+    return true;
+  }
   await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)")
     .bind(crypto.randomUUID(),session.target_chat_id,reply).run();
   await env.DB.prepare("UPDATE inbox_chats SET updated_at=CURRENT_TIMESTAMP,last_message_at=CURRENT_TIMESTAMP WHERE chat_id=?")
     .bind(session.target_chat_id).run();
   await env.DB.prepare("DELETE FROM inbox_admin_sessions WHERE admin_chat_id=?").bind(String(adminChatId)).run();
-  await send(env,adminChatId,"<b>REPLY SENT SUCCESSFULLY</b>\n\n<b>CHAT ID</b>\n<code>"+session.target_chat_id+"</code>\n\nYou can reply again when the customer sends another message.");
+  await send(env,adminChatId,"<b>REPLY SENT SUCCESSFULLY</b>\\n\\n<b>CHAT ID</b>\\n<code>"+session.target_chat_id+"</code>\\n\\n"+(media?"Your voice note is now available in the website inbox.":"You can reply again when the customer sends another message."));
   return true;
 }
 
@@ -543,11 +572,13 @@ export async function onRequestPost({ request, env }) {
     const callback = update.callback_query;
     if (message?.chat?.id) {
       const chatId = message.chat.id;
-      const input = (message.text || "").trim();
+      const input = (message.text || message.caption || "").trim();
       if (await handleAILearningAdminCommand(env,chatId,input)) {
         // Admin-managed, verified AI knowledge.
-      } else if (await handleInboxAdminMessage(env,chatId,input)) {
-        // Admin Inbox reply handled and stored for the website customer.
+      } else if (await handleInboxAdminMessage(env,chatId,message)) {
+        // Admin Inbox text or voice reply handled and stored for the website customer.
+      } else if (message.voice || message.audio) {
+        await send(env,chatId,"To send a voice note to a customer, first open that customer's Reply Mode in KasuhaNET Inbox.");
       } else if (input === "/myid") {
         await send(env, chatId, "Telegram Chat ID anda: <code>" + String(chatId) + "</code>\nSimpan nombor ini sebagai TELEGRAM_ADMIN_CHAT_ID di Cloudflare Pages Secrets.");
       } else if (input !== "/start" && input !== "/menu" && await handleCheckoutMessage(env, chatId, input)) {
