@@ -339,17 +339,17 @@
     if(buyerIndex<0)return false;
     const raw=String(list[buyerIndex]?.message||"").trim();
     if(!raw||raw.length>240)return false;
-    const normalized=raw.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9\\s']/g," ").replace(/\\s+/g," ").trim();
+    const normalized=raw.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9\s']/g," ").replace(/\s+/g," ").trim();
     if(!normalized)return false;
-    if(/\\b(?:tak|tidak|belum|jangan|batal|cancel|no|not yet|maybe|mungkin|nanti|tunggu|hold on|belum pasti|tak jadi|taknak|xnak|x jadi)\\b/.test(normalized))return false;
-    if(/\\b(?:berapa|macam mana|bagaimana|kenapa|why|how|what|which|boleh ke|boleh tak|can i|is it|does it)\\b/.test(normalized)||/\\?$/.test(raw))return false;
-    const explicitIntent=/^(?:(?:baik|ok|okay|okey|okeh|ya|yes|sure|alright|alrite|k|kk)[\\s]*)?(?:(?:saya\\s+)?(?:nak|nk|mahu|mau|ingin)(?:\\s+(?:beli|bayar|ambil|teruskan|teruskn|proceed|checkout|pakej\\s+(?:ini|ni|tu|itu)|yang\\s+(?:ini|ni|tu|itu)))?|setuju|bersetuju|ambil|ambil\\s+yang\\s+(?:ini|ni|tu|itu)|beli|bayar|teruskan|teruskn|proceed|confirm|confirmed|deal|on|jom|jalan|buatkan|sediakan|go\\s+ahead|let'?s\\s+do\\s+it|i'?m\\s+in|i\\s+want\\s+to\\s+(?:buy|proceed|pay)|i\\s+agree|i\\s+will\\s+take\\s+it|book\\s+it)(?:\\s+(?:ya|lah|la|je|saja|sahaja|sekarang|terus|untuk\\s+saya|pakej\\s+(?:ini|ni|tu|itu)|yang\\s+(?:ini|ni|tu|itu)))?$/i.test(normalized);
+    if(/\b(?:tak|tidak|belum|jangan|batal|cancel|no|not yet|maybe|mungkin|nanti|tunggu|hold on|belum pasti|tak jadi|taknak|xnak|x jadi)\b/.test(normalized))return false;
+    if(/\b(?:berapa|macam mana|bagaimana|kenapa|why|how|what|which|boleh ke|boleh tak|can i|is it|does it)\b/.test(normalized)||/\?$/.test(raw))return false;
+    const explicitIntent=/^(?:(?:baik|ok|okay|okey|okeh|ya|yes|sure|alright|alrite|k|kk)[\s]*)?(?:(?:saya\s+)?(?:nak|nk|mahu|mau|ingin)(?:\s+(?:beli|bayar|ambil|teruskan|teruskn|proceed|checkout|pakej\s+(?:ini|ni|tu|itu)|yang\s+(?:ini|ni|tu|itu)))?|setuju|bersetuju|ambil|ambil\s+yang\s+(?:ini|ni|tu|itu)|beli|bayar|teruskan|teruskn|proceed|confirm|confirmed|deal|on|jom|jalan|buatkan|sediakan|go\s+ahead|let'?s\s+do\s+it|i'?m\s+in|i\s+want\s+to\s+(?:buy|proceed|pay)|i\s+agree|i\s+will\s+take\s+it|book\s+it)(?:\s+(?:ya|lah|la|je|saja|sahaja|sekarang|terus|untuk\s+saya|pakej\s+(?:ini|ni|tu|itu)|yang\s+(?:ini|ni|tu|itu)))?$/i.test(normalized);
     if(explicitIntent)return true;
     const previousAdmin=[...list.slice(0,buyerIndex)].reverse().find(item=>item?.sender==="admin");
     const prompt=String(previousAdmin?.message||"").toLowerCase();
     const asksToProceed=/(?:nak|mahu|ingin|would you like|shall i|should i|ready|bersedia|setuju|proceed|teruskan|sediakan|prepare|create|buatkan).{0,100}(?:bayar|pembayaran|payment|checkout|beli|purchase|order|tempahan|pakej|package)|(?:bayar|pembayaran|payment|checkout|beli|purchase|order|tempahan|pakej|package).{0,100}(?:nak|mahu|ingin|would you like|shall i|should i|ready|bersedia|setuju|proceed|teruskan|sediakan|prepare|create|buatkan)/i.test(prompt);
     if(!asksToProceed)return false;
-    return /^(?:ok|okay|okey|okeh|k|kk|ya|ye|yes|yup|y|boleh|blh|bolehlah|baik|baiklah|on|jom|terus|teruskan|setuju|deal|confirm|go|sure|alright|alrite|lets\\s+go|let'?s\\s+go|ok\\s+lah|ok\\s+la|okay\\s+lah|okay\\s+la|boleh\\s+lah|boleh\\s+la|boleh\\s+je|boleh\\s+aja)$/i.test(normalized);
+    return /^(?:ok|okay|okey|okeh|k|kk|ya|ye|yes|yup|y|boleh|blh|bolehlah|baik|baiklah|on|jom|terus|teruskan|setuju|deal|confirm|go|sure|alright|alrite|lets\s+go|let'?s\s+go|ok\s+lah|ok\s+la|okay\s+lah|okay\s+la|boleh\s+lah|boleh\s+la|boleh\s+je|boleh\s+aja)$/i.test(normalized);
   }
   function renderAssistantCheckout(messages){
     if(selectedChatMode!=="assistant" || messagesNode.querySelector(".kn-chat-checkout-card"))return;
