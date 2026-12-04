@@ -235,6 +235,8 @@ export async function onRequestPost({request,env}){
     }
     const normalisedMessage=message.toLowerCase().replace(/[.!?\s]+$/g,"").trim();
     if(chatMode==="assistant" && (normalisedMessage==="live agent"||normalisedMessage==="human agent"||normalisedMessage==="chat with agent")){
+      await env.DB.prepare("INSERT INTO inbox_messages (id,chat_id,sender,message) VALUES (?,?,'admin',?)").bind(crypto.randomUUID(),chatId,"To speak with a live agent, please start a separate Live Agent chat. This Assistant conversation will remain separate.").run();
+      return json({sent:true,chatMode:"assistant"},201);
       const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
       const hour=Number(parts.find(part=>part.type==="hour")?.value||0);
       if(hour<7||hour>=23){
